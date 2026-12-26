@@ -1,4 +1,4 @@
-"""Sarvam AI core integration package (Day 1 foundation: config, client, errors, retry, schemas, health)."""
+"""Sarvam AI integration package (Day 2: core + Saaras v4 STT + Bulbul v4 Flash TTS)."""
 
 from .client import get_sarvam_client, reset_sarvam_clients
 from .config import (
@@ -21,6 +21,8 @@ from .errors import (
 )
 from .health import sarvam_health
 from .retry import is_retryable, with_retry
+from .stt import SarvamRealtimeSession, SarvamSaarasSTT
+from .tts import SarvamBulbulTTS, split_text_for_tts, strip_speech_tags
 from .schemas import (
     DOC_AI_TERMINAL_STATES,
     DocAIJobStatus,
@@ -40,6 +42,7 @@ __all__ = [
     "DocAIJobStatus",
     "SUPPORTED_SARVAM_LANGUAGES",
     "SarvamAuthenticationError",
+    "SarvamBulbulTTS",
     "SarvamChatResult",
     "SarvamConfig",
     "SarvamDocAIJobRef",
@@ -50,6 +53,8 @@ __all__ = [
     "SarvamInvalidResponseError",
     "SarvamNotConfiguredError",
     "SarvamRateLimitError",
+    "SarvamRealtimeSession",
+    "SarvamSaarasSTT",
     "SarvamTTSResult",
     "SarvamToolCall",
     "SarvamTranscriptEvent",
@@ -62,6 +67,8 @@ __all__ = [
     "map_exception",
     "reset_sarvam_clients",
     "sarvam_health",
+    "split_text_for_tts",
+    "strip_speech_tags",
     "to_http_exception",
     "with_retry",
 ]

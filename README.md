@@ -1,6 +1,6 @@
 # ClaimSathi AI — Sarvam AI Edition
 
-> **Build Status: Day 1 of 5 (Work in Progress — Active Hackathon Build)**  
+> **Build Status: Day 2 of 5 (Work in Progress — Active Hackathon Build)**  
 > Multilingual Motor Insurance Claims & Evidence Integrity Platform powered exclusively by **Sarvam AI** (`sarvamai==0.1.52`).  
 > Engineering guidance only — designed for alignment with Indian motor claim safeguards and DPDP Act, 2023 / DPDP Rules, 2025 principles; external counsel sign-off is required before commercial launch.
 
@@ -26,8 +26,8 @@ flowchart LR
 | Day | Focus | Status |
 |---|---|---|
 | **Day 1** | Core FastAPI bootstrap, Sarvam SDK client factory, `ResidencyTransport` egress guard, typed schemas/errors/retry, `/api/health`, offline unit tests | Completed |
-| **Day 2** | Sarvam `saaras:v4` STT, `bulbul:v4-flash` TTS, 5-language capability gate, PII redaction | Building next |
-| **Day 3** | Sarvam `sarvam-105b` Chat V2 grounded reasoning, allowlisted tools, 8 kHz G.711 telephony bridge | Planned |
+| **Day 2** | Sarvam `saaras:v4` STT, `bulbul:v4-flash` TTS, 5-language capability gate, PII redaction | Completed |
+| **Day 3** | Sarvam `sarvam-105b` Chat V2 grounded reasoning, allowlisted tools, 8 kHz G.711 telephony bridge | Building next |
 | **Day 4** | Async Sarvam Document AI (`/doc-ai/v1`), WORM evidence pipeline, signed PDF/A-3B dossier | Planned |
 | **Day 5** | React 18 PWA frontend, golden evaluation harness, CI workflows & architecture docs | Planned |
 
