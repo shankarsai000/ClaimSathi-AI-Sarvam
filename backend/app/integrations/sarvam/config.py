@@ -13,10 +13,10 @@ SUPPORTED_SARVAM_LANGUAGES = frozenset({"en-IN", "hi-IN", "kn-IN", "te-IN", "ta-
 # Verified persona IDs from official sarvamai==0.1.52 SDK Literal annotations for bulbul:v4-flash.
 # Can be overridden individually via SARVAM_TTS_SPEAKER_<LANG> environment variables.
 DEFAULT_VERIFIED_SPEAKERS: Dict[str, str] = {
-    "en-IN": "sanchita_en_insurance",
-    "hi-IN": "aparna_hi_customer",
+    "en-IN": "simran_en_customer",
+    "hi-IN": "ritu_hi_customer_warm",
     "kn-IN": "chaitra_kn_conversation",
-    "te-IN": "kavitha_te_conversation",
+    "te-IN": "pooja_te_conversation",
     "ta-IN": "gokul_ta_narration",
 }
 

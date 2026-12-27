@@ -194,7 +194,7 @@ class SarvamSaarasSTT:
             if codec:
                 kwargs["input_audio_codec"] = codec
             if keyterms:
-                kwargs["keyterms"] = list(keyterms)[:100]
+                kwargs["keyterms"] = list(keyterms)[:50]
             return await client.speech_to_text.transcribe(**kwargs)
 
         resp = await with_retry("stt_transcribe", _call, max_retries=cfg.max_retries)
@@ -237,7 +237,7 @@ class SarvamSaarasSTT:
         ws_enc = _CODEC_MAP.get((codec or "mulaw").strip().lower(), "mulaw")
         ws_rate = str(int(sample_rate_hz or cfg.speech_sample_rate))
         safe_mode = mode if mode in ("transcribe", "translate", "verbatim", "translit", "codemix") else "codemix"
-        keyterms_str = ",".join(t.strip() for t in (keyterms or [])[:100] if t and t.strip()) or None
+        keyterms_str = ",".join(t.strip() for t in (keyterms or [])[:50] if t and t.strip()) or None
 
         try:
             async with client.speech_to_text_realtime_streaming.connect(

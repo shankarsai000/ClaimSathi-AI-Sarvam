@@ -67,7 +67,7 @@ class SarvamTranscriptionProvider(TranscriptionProvider):
         del http_transport, prior_context  # ResidencyTransport bound in get_sarvam_client
         from .custom_terms import get_custom_terms
 
-        keyterms = get_custom_terms(language_code, max_terms=100)
+        keyterms = get_custom_terms(language_code, max_terms=50)
         try:
             res = await self._adapter.transcribe(
                 audio_bytes=audio_bytes,

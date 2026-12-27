@@ -15,3 +15,11 @@
 ## Day 1 Verification
 - Offline unit tests (`pytest -q`): verifies API key validation, missing/disabled key handling, secret redaction in errors/logs, `/api/health` capability reporting, `ResidencyTransport` fail-closed egress checks, and bounded retry logic.
 - Live Sarvam API verification is gated behind `SARVAM_API_KEY` + `RUN_SARVAM_LIVE=1`.
+
+## Day 2 Live Verification & Fixes
+- **Built:** Sarvam `saaras:v4` STT adapter (REST + realtime WS wrapper), `bulbul:v4-flash` TTS adapter with sentence chunking and 5-language persona registry, 5-language capability gate (`en-IN`, `hi-IN`, `kn-IN`, `te-IN`, `ta-IN`), and local PII redactor.
+- **Bug Fixed:** Sarvam `saaras:v4` enforces a maximum of `50` keyterms (`HTTP 400` when sending `100`). Capped keyterms to `50` in `backend/app/integrations/sarvam/stt.py` and `backend/app/providers/transcription.py`.
+- **Voice Quality Updated:** Upgraded default speaker personas (`en-IN`: `simran_en_customer`, `hi-IN`: `ritu_hi_customer_warm`, `kn-IN`: `chaitra_kn_conversation`, `te-IN`: `pooja_te_conversation`, `ta-IN`: `gokul_ta_narration`).
+- **Live Tested (with `SARVAM_API_KEY`):**
+  - `tests/sarvam_live`: `bulbul:v4-flash` TTS smoke (`PASS`) and `sarvam-105b` Chat V2 JSON smoke (`PASS`).
+  - End-to-end TTS → STT → slot extraction round-trip: `kn-IN` (`KA-01-MJ-4412`, MG Road Bengaluru, `0` missing fields), `te-IN` (Madhapur Hyderabad, `0` missing fields), `hi-IN` (`MOT-2026-MH-33901`, Kothrud Pune, `0` missing fields).

@@ -147,10 +147,10 @@ class Settings(BaseSettings):
 
     # Voice configuration (verified bulbul:v4-flash persona IDs from sarvamai==0.1.52)
     sarvam_speech_sample_rate: int = 8000
-    sarvam_tts_speaker_en_in: str = "sanchita_en_insurance"
-    sarvam_tts_speaker_hi_in: str = "aparna_hi_customer"
+    sarvam_tts_speaker_en_in: str = "simran_en_customer"
+    sarvam_tts_speaker_hi_in: str = "ritu_hi_customer_warm"
     sarvam_tts_speaker_kn_in: str = "chaitra_kn_conversation"
-    sarvam_tts_speaker_te_in: str = "kavitha_te_conversation"
+    sarvam_tts_speaker_te_in: str = "pooja_te_conversation"
     sarvam_tts_speaker_ta_in: str = "gokul_ta_narration"
 
     # Provider controls
