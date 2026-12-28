@@ -1,0 +1,82 @@
+# Versioned Claim Triage Decision Table [S4.6][G-14]
+# HARD INVARIANT: Permitted outcomes are STRICTLY {fast_track, desk_review, field_survey}.
+# Automated decline or rejection of a claim is structurally impossible.
+version: "1.0.0"
+effective_date: "2026-12-23"
+claims_expert_signoff: "PENDING_EXTERNAL_CLAIMS_ADVISOR"
+
+thresholds:
+  statutory_surveyor_threshold_inr: 50000
+  fast_track_safety_ceiling_inr: 45000
+  high_spoof_risk_threshold: 0.70
+
+rules:
+  - rule_id: "R01_ESTIMATE_AT_OR_ABOVE_STATUTORY_LIMIT"
+    priority: 10
+    outcome: "field_survey"
+    condition_summary: "estimate_band_high_inr >= 50000"
+    reason_code: "ESTIMATE_EXCEEDS_STATUTORY_SURVEYOR_THRESHOLD"
+    plain_language_reason: "Estimated upper repair band meets or exceeds the INR 50,000 threshold requiring licensed surveyor inspection."
+
+  - rule_id: "R02_THIRD_PARTY_OR_INJURY_OR_THEFT_FIRE"
+    priority: 20
+    outcome: "field_survey"
+    condition_summary: "injury_or_third_party == true OR loss_type in (theft, fire_natural_calamity) OR structural_total_loss_cue == true"
+    reason_code: "HIGH_COMPLEXITY_LOSS_TYPE"
+    plain_language_reason: "Injury, third-party involvement, theft, fire/calamity, or structural/total-loss cues require field survey inspection."
+
+  - rule_id: "R03_HIGH_FRAUD_DUPLICATE_OR_SPOOF_RISK"
+    priority: 30
+    outcome: "field_survey"
+    condition_summary: "duplicate_hit == true OR max_spoof_risk >= 0.70"
+    reason_code: "HIGH_INTEGRITY_OR_DUPLICATE_RISK"
+    plain_language_reason: "Near-duplicate reuse or high spoof/recapture risk requires field survey and human investigation."
+
+  - rule_id: "R04_ESTIMATE_IN_SAFETY_MARGIN_BAND"
+    priority: 40
+    outcome: "desk_review"
+    condition_summary: "45000 <= estimate_band_high_inr < 50000"
+    reason_code: "ESTIMATE_WITHIN_SURVEYOR_SAFETY_MARGIN"
+    plain_language_reason: "Upper estimate band falls inside the INR 45,000-49,999 safety margin below the INR 50,000 surveyor threshold."
+
+  - rule_id: "R05_STORY_DAMAGE_INCONSISTENT"
+    priority: 50
+    outcome: "desk_review"
+    condition_summary: "story_consistency == 'inconsistent'"
+    reason_code: "STORY_DAMAGE_INCONSISTENT_REVIEW"
+    plain_language_reason: "Narrated impact direction conflicts with detected visual damage; escalated for human desk review (never auto-declined)."
+
+  - rule_id: "R06_BINDING_OR_PLATE_MISMATCH"
+    priority: 60
+    outcome: "desk_review"
+    condition_summary: "plate_mismatch == true OR binding_requires_review == true"
+    reason_code: "VEHICLE_BINDING_OR_PLATE_MISMATCH"
+    plain_language_reason: "Plate, location, time, or device binding signals require human desk verification."
+
+  - rule_id: "R07_OPEN_INTEGRITY_FLAG_OR_QUARANTINE"
+    priority: 70
+    outcome: "desk_review"
+    condition_summary: "open_integrity_flag == true OR quarantined_file_present == true"
+    reason_code: "OPEN_INTEGRITY_FLAG_OR_QUARANTINE"
+    plain_language_reason: "One or more evidence items carry an open integrity review flag or were quarantined as unusable."
+
+  - rule_id: "R08_GALLERY_OR_DELAYED_CAPTURE"
+    priority: 80
+    outcome: "desk_review"
+    condition_summary: "gallery_upload_present == true OR delayed_upload_present == true"
+    reason_code: "NON_LIVE_OR_DELAYED_EVIDENCE_CAPTURE"
+    plain_language_reason: "Gallery-sourced or delayed uploads are excluded from fast-track and routed to desk review."
+
+  - rule_id: "R09_MISSING_COMPULSORY_ITEMS_OR_UNCLEAR_STORY"
+    priority: 90
+    outcome: "desk_review"
+    condition_summary: "missing_compulsory_items == true OR story_consistency == 'unclear' OR evidence_count == 0"
+    reason_code: "INCOMPLETE_FILE_OR_UNCLEAR_STORY"
+    plain_language_reason: "Missing compulsory Group B/C items, zero evidence files, or unclear story-damage alignment require desk review."
+
+  - rule_id: "R10_CLEAN_LIVE_FAST_TRACK"
+    priority: 100
+    outcome: "fast_track"
+    condition_summary: "All live-capture, integrity, binding, consistency, completeness & estimate ceiling checks pass"
+    reason_code: "CLEAN_LIVE_FAST_TRACK_ELIGIBLE"
+    plain_language_reason: "Clean live-captured claim with passing integrity, binding, and consistency checks below the fast-track ceiling."

@@ -1,0 +1,56 @@
+# Standard Indian motor policy depreciation & compulsory deductible rules [S4.4][G-11]
+# Designed for engineering alignment with IRDAI motor tariff schedules; final insurer policy wording governs.
+version: "1.0.0"
+effective_date: "2026-12-01"
+source: "STANDARD_INDIAN_MOTOR_POLICY_TERMS_V1"
+
+material_depreciation:
+  rubber_plastic_nylon: 0.50
+  fibreglass: 0.30
+  glass: 0.00
+  paint: 0.50
+
+metal_depreciation_by_age_years:
+  - max_age_years: 0.5
+    rate: 0.00
+    label: "0_to_6_months"
+  - max_age_years: 1.0
+    rate: 0.05
+    label: "6_months_to_1_year"
+  - max_age_years: 2.0
+    rate: 0.10
+    label: "1_to_2_years"
+  - max_age_years: 3.0
+    rate: 0.15
+    label: "2_to_3_years"
+  - max_age_years: 4.0
+    rate: 0.25
+    label: "3_to_4_years"
+  - max_age_years: 5.0
+    rate: 0.35
+    label: "4_to_5_years"
+  - max_age_years: 10.0
+    rate: 0.40
+    label: "5_to_10_years"
+  - max_age_years: 99.0
+    rate: 0.50
+    label: "over_10_years"
+
+# When vehicle age is unknown, point estimate assumes 3-4 years (25%) and band widens to 0%-40%
+default_unknown_age_metal_rate: 0.25
+unknown_age_metal_band:
+  min_rate: 0.00
+  max_rate: 0.40
+
+# When zero-depreciation add-on status is active, material depreciation is waived (0%)
+zero_dep_waiver_rate: 0.00
+
+# Standard Indian workshop consumables & GST (applied on taxable parts/labour/paint)
+consumables_rate: 0.08
+gst_rate: 0.18
+
+compulsory_deductibles_inr:
+  two_wheeler: 100
+  four_wheeler_under_1500cc: 1000
+  four_wheeler_1500cc_and_above: 2000
+  default_four_wheeler_cc: 1200

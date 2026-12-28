@@ -1,0 +1,59 @@
+# Versioned Indian 2W/4W workshop labour & paint schedules [S4.4][G-11]
+# Keyed by (vehicle_type, part_name, action, city_tier, workshop_type)
+# Realistic Indian retail motor workshop rates (T1 > T2 > T3; authorized > local).
+version: "1.0.0"
+effective_date: "2026-12-01"
+source: "CLAIMSATHI_INDIAN_WORKSHOP_RATE_CARD_V1"
+
+city_tier_multipliers:
+  T1: 1.00
+  T2: 0.88
+  T3: 0.78
+
+workshop_type_multipliers:
+  authorized: 1.00
+  local: 0.72
+
+# Base T1 authorized rates in INR (expanded deterministically across T1/T2/T3 x authorized/local by loader)
+base_rates:
+  # ── Four-Wheeler (4W) ──
+  - {row_id: "LP-4W-BUMPER_FRONT-REP", vehicle_type: "4W", part_name: "bumper_front", action: "repair", labour_inr: 2800, paint_inr: 4600}
+  - {row_id: "LP-4W-BUMPER_FRONT-RPL", vehicle_type: "4W", part_name: "bumper_front", action: "replace", labour_inr: 2200, paint_inr: 4600}
+  - {row_id: "LP-4W-BUMPER_REAR-REP", vehicle_type: "4W", part_name: "bumper_rear", action: "repair", labour_inr: 2600, paint_inr: 4400}
+  - {row_id: "LP-4W-BUMPER_REAR-RPL", vehicle_type: "4W", part_name: "bumper_rear", action: "replace", labour_inr: 2100, paint_inr: 4400}
+  - {row_id: "LP-4W-FENDER-REP", vehicle_type: "4W", part_name: "fender", action: "repair", labour_inr: 2800, paint_inr: 4800}
+  - {row_id: "LP-4W-FENDER-RPL", vehicle_type: "4W", part_name: "fender", action: "replace", labour_inr: 2400, paint_inr: 4800}
+  - {row_id: "LP-4W-DOOR-REP", vehicle_type: "4W", part_name: "door", action: "repair", labour_inr: 3400, paint_inr: 5600}
+  - {row_id: "LP-4W-DOOR-RPL", vehicle_type: "4W", part_name: "door", action: "replace", labour_inr: 3200, paint_inr: 5600}
+  - {row_id: "LP-4W-HOOD-REP", vehicle_type: "4W", part_name: "hood", action: "repair", labour_inr: 3600, paint_inr: 6200}
+  - {row_id: "LP-4W-HOOD-RPL", vehicle_type: "4W", part_name: "hood", action: "replace", labour_inr: 2800, paint_inr: 6200}
+  - {row_id: "LP-4W-HEADLAMP-REP", vehicle_type: "4W", part_name: "headlamp", action: "repair", labour_inr: 900, paint_inr: 0}
+  - {row_id: "LP-4W-HEADLAMP-RPL", vehicle_type: "4W", part_name: "headlamp", action: "replace", labour_inr: 1200, paint_inr: 0}
+  - {row_id: "LP-4W-TAIL_LAMP-REP", vehicle_type: "4W", part_name: "tail_lamp", action: "repair", labour_inr: 700, paint_inr: 0}
+  - {row_id: "LP-4W-TAIL_LAMP-RPL", vehicle_type: "4W", part_name: "tail_lamp", action: "replace", labour_inr: 900, paint_inr: 0}
+  - {row_id: "LP-4W-WINDSHIELD-REP", vehicle_type: "4W", part_name: "windshield", action: "repair", labour_inr: 1200, paint_inr: 0}
+  - {row_id: "LP-4W-WINDSHIELD-RPL", vehicle_type: "4W", part_name: "windshield", action: "replace", labour_inr: 1500, paint_inr: 0}
+  - {row_id: "LP-4W-MIRROR-REP", vehicle_type: "4W", part_name: "mirror", action: "repair", labour_inr: 600, paint_inr: 900}
+  - {row_id: "LP-4W-MIRROR-RPL", vehicle_type: "4W", part_name: "mirror", action: "replace", labour_inr: 700, paint_inr: 900}
+  - {row_id: "LP-4W-WHEEL_RIM-REP", vehicle_type: "4W", part_name: "wheel_rim", action: "repair", labour_inr: 1200, paint_inr: 800}
+  - {row_id: "LP-4W-WHEEL_RIM-RPL", vehicle_type: "4W", part_name: "wheel_rim", action: "replace", labour_inr: 900, paint_inr: 0}
+
+  # ── Two-Wheeler (2W) ──
+  - {row_id: "LP-2W-FUEL_TANK-REP", vehicle_type: "2W", part_name: "fuel_tank", action: "repair", labour_inr: 950, paint_inr: 1850}
+  - {row_id: "LP-2W-FUEL_TANK-RPL", vehicle_type: "2W", part_name: "fuel_tank", action: "replace", labour_inr: 800, paint_inr: 0}
+  - {row_id: "LP-2W-FAIRING-REP", vehicle_type: "2W", part_name: "fairing", action: "repair", labour_inr: 650, paint_inr: 1350}
+  - {row_id: "LP-2W-FAIRING-RPL", vehicle_type: "2W", part_name: "fairing", action: "replace", labour_inr: 700, paint_inr: 1100}
+  - {row_id: "LP-2W-FORK-REP", vehicle_type: "2W", part_name: "fork", action: "repair", labour_inr: 900, paint_inr: 0}
+  - {row_id: "LP-2W-FORK-RPL", vehicle_type: "2W", part_name: "fork", action: "replace", labour_inr: 1100, paint_inr: 0}
+  - {row_id: "LP-2W-HEADLAMP-REP", vehicle_type: "2W", part_name: "headlamp", action: "repair", labour_inr: 400, paint_inr: 0}
+  - {row_id: "LP-2W-HEADLAMP-RPL", vehicle_type: "2W", part_name: "headlamp", action: "replace", labour_inr: 550, paint_inr: 0}
+  - {row_id: "LP-2W-TAIL_LAMP-REP", vehicle_type: "2W", part_name: "tail_lamp", action: "repair", labour_inr: 350, paint_inr: 0}
+  - {row_id: "LP-2W-TAIL_LAMP-RPL", vehicle_type: "2W", part_name: "tail_lamp", action: "replace", labour_inr: 450, paint_inr: 0}
+  - {row_id: "LP-2W-MIRROR-REP", vehicle_type: "2W", part_name: "mirror", action: "repair", labour_inr: 200, paint_inr: 0}
+  - {row_id: "LP-2W-MIRROR-RPL", vehicle_type: "2W", part_name: "mirror", action: "replace", labour_inr: 250, paint_inr: 0}
+  - {row_id: "LP-2W-SILENCER-REP", vehicle_type: "2W", part_name: "silencer", action: "repair", labour_inr: 500, paint_inr: 300}
+  - {row_id: "LP-2W-SILENCER-RPL", vehicle_type: "2W", part_name: "silencer", action: "replace", labour_inr: 650, paint_inr: 0}
+  - {row_id: "LP-2W-WHEEL_RIM-REP", vehicle_type: "2W", part_name: "wheel_rim", action: "repair", labour_inr: 500, paint_inr: 0}
+  - {row_id: "LP-2W-WHEEL_RIM-RPL", vehicle_type: "2W", part_name: "wheel_rim", action: "replace", labour_inr: 600, paint_inr: 0}
+  - {row_id: "LP-2W-FENDER-REP", vehicle_type: "2W", part_name: "fender", action: "repair", labour_inr: 450, paint_inr: 900}
+  - {row_id: "LP-2W-FENDER-RPL", vehicle_type: "2W", part_name: "fender", action: "replace", labour_inr: 500, paint_inr: 650}
