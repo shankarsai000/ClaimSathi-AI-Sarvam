@@ -1,0 +1,188 @@
+{
+  "$defs": {
+    "ConsentMetadata": {
+      "additionalProperties": false,
+      "description": "Data provenance, commercial status, and DPDP scrubbing attestation.",
+      "properties": {
+        "consent_id": {
+          "maxLength": 128,
+          "minLength": 3,
+          "title": "Consent Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "synthetic_smoke_fixture",
+            "existing_v1_dev_sample",
+            "partner_consented_field",
+            "internal_recorded_consented"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "commercial_training_cleared": {
+          "title": "Commercial Training Cleared",
+          "type": "boolean"
+        },
+        "pii_scrubbed": {
+          "title": "Pii Scrubbed",
+          "type": "boolean"
+        },
+        "collected_by": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Collected By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consent_id",
+        "source_type",
+        "commercial_training_cleared",
+        "pii_scrubbed",
+        "collected_by"
+      ],
+      "title": "ConsentMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Golden Evidence Set genuine vehicle inspection sample (S1.3).",
+  "properties": {
+    "id": {
+      "pattern": "^EVID-[A-Z0-9-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "smoke",
+        "full"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "smoke": {
+      "title": "Smoke",
+      "type": "boolean"
+    },
+    "image_path": {
+      "minLength": 1,
+      "title": "Image Path",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "vehicle_type": {
+      "enum": [
+        "two_wheeler",
+        "four_wheeler"
+      ],
+      "title": "Vehicle Type",
+      "type": "string"
+    },
+    "shot_framing": {
+      "enum": [
+        "wide",
+        "mid",
+        "close_up"
+      ],
+      "title": "Shot Framing",
+      "type": "string"
+    },
+    "lighting_weather": {
+      "enum": [
+        "day_clear",
+        "night_low_light",
+        "rain_wet",
+        "indoor_garage"
+      ],
+      "title": "Lighting Weather",
+      "type": "string"
+    },
+    "scene_tags": {
+      "items": {
+        "enum": [
+          "bystanders",
+          "mixed_2w_4w",
+          "undamaged",
+          "dirty_wet",
+          "damaged_panel",
+          "existing_v1_seed"
+        ],
+        "type": "string"
+      },
+      "title": "Scene Tags",
+      "type": "array"
+    },
+    "part": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Part",
+      "type": "string"
+    },
+    "damage_type": {
+      "enum": [
+        "scratch",
+        "dent",
+        "crack",
+        "lamp broken",
+        "tire flat",
+        "glass shatter",
+        "bike_scratch",
+        "bike_dent",
+        "broken_headlamp",
+        "broken_fairing",
+        "none"
+      ],
+      "title": "Damage Type",
+      "type": "string"
+    },
+    "expected_verdict": {
+      "enum": [
+        "PASS",
+        "REVIEW",
+        "REJECT"
+      ],
+      "title": "Expected Verdict",
+      "type": "string"
+    },
+    "consent": {
+      "$ref": "#/$defs/ConsentMetadata"
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "smoke",
+    "image_path",
+    "sha256",
+    "size_bytes",
+    "vehicle_type",
+    "shot_framing",
+    "lighting_weather",
+    "part",
+    "damage_type",
+    "expected_verdict",
+    "consent"
+  ],
+  "title": "EvidenceEvalItem",
+  "type": "object"
+}

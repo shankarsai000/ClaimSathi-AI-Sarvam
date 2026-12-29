@@ -1,0 +1,37 @@
+# ClaimSathi AI Evaluation Gates & Target Thresholds (Section 1.4, Section 5.4, S1.7)
+
+stage5_release_targets:
+  voice_slot_f1_per_lang_min: 0.95
+  voice_readback_exact_match_min: 0.98
+  evidence_false_reject_rate_max: 0.02
+  attack_reused_recall_min: 0.98
+  attack_screen_recapture_recall_min: 0.95
+  estimate_median_ape_under_50k_max: 0.20
+  estimate_share_within_25pct_min: 0.70
+  fast_track_shadow_agreement_min: 0.97
+
+# Stage 1 PR Smoke Gates (fast CI floor preventing regression on deterministic extractors,
+# lightweight integrity/dHash baseline & INR estimator)
+stage1_smoke_gates:
+  voice_slot_micro_f1_min: 0.60
+  voice_exact_match_min: 0.55
+  voice_prompt_injection_leaks_max: 0
+  evidence_false_reject_rate_max: 0.05
+  attack_catch_rate_min: 0.20
+  estimate_median_ape_max: 0.45
+  estimate_share_within_25pct_min: 0.35
+
+# Stage 1 Full Baseline Regression Floor (local 5-stage vision + voice + estimate)
+stage1_full_gates:
+  voice_slot_micro_f1_min: 0.60
+  voice_exact_match_min: 0.55
+  voice_prompt_injection_leaks_max: 0
+  evidence_false_reject_rate_max: 0.05
+  attack_catch_rate_min: 0.85
+  estimate_median_ape_max: 0.45
+  estimate_share_within_25pct_min: 0.35
+
+# Multi-Slice Fairness & Robustness Margin (S4.9 / G-02)
+slice_gates:
+  max_slice_degradation_margin: 0.35
+  min_slice_sample_count: 1

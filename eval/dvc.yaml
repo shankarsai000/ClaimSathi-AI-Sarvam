@@ -1,0 +1,29 @@
+# ClaimSathi AI — Versioned Evaluation Dataset Pipeline (ADR-002 India Region)
+# Large consented media binaries reside in Indian S3 ap-south-1 and sync via
+# `python scripts/sync_eval_datasets.py`; lightweight JSONL manifests and smoke
+# fixtures (<50 KB) live in Git for zero-weight PR smoke evaluation.
+
+stages:
+  validate_eval_datasets:
+    cmd: python eval/validate_datasets.py
+    deps:
+      - eval/schemas/voice_manifest.schema.json
+      - eval/schemas/evidence_manifest.schema.json
+      - eval/schemas/attack_manifest.schema.json
+      - eval/schemas/estimate_manifest.schema.json
+      - eval/datasets/voice/manifest.jsonl
+      - eval/datasets/voice/DATASHEET.md
+      - eval/datasets/evidence/manifest.jsonl
+      - eval/datasets/evidence/DATASHEET.md
+      - eval/datasets/attack/manifest.jsonl
+      - eval/datasets/attack/DATASHEET.md
+      - eval/datasets/estimate/manifest.jsonl
+      - eval/datasets/estimate/DATASHEET.md
+
+  sync_eval_smoke:
+    cmd: python scripts/sync_eval_datasets.py --split smoke --check
+    deps:
+      - eval/datasets/voice/manifest.jsonl
+      - eval/datasets/evidence/manifest.jsonl
+      - eval/datasets/attack/manifest.jsonl
+      - eval/datasets/estimate/manifest.jsonl

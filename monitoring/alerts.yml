@@ -1,0 +1,66 @@
+groups:
+  - name: claimsathi_slo_and_integrity_alerts
+    interval: 30s
+    rules:
+      - alert: ClaimSathiApiHighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(claimsathi_http_request_duration_seconds_bucket[5m])) by (le)) > 0.300
+        for: 5m
+        labels:
+          severity: warning
+          owner: platform-sre
+          slo: api_p95_300ms
+        annotations:
+          summary: "ClaimSathi API p95 latency exceeded 300ms"
+          description: "Observed HTTP request p95 latency exceeded 0.300s over 5m (runbook: docs/runbooks/RUNBOOK_INCIDENT_AND_ONCALL.md)."
+
+      - alert: ClaimSathiEvidencePipelineSlowP95
+        expr: histogram_quantile(0.95, sum(rate(claimsathi_stage_latency_seconds_bucket{stage="evidence_pipeline"}[5m])) by (le)) > 20
+        for: 5m
+        labels:
+          severity: warning
+          owner: ml-ops
+          slo: evidence_p95_20s
+        annotations:
+          summary: "ClaimSathi async evidence pipeline p95 latency exceeded 20s"
+          description: "Check vision worker pool saturation and queue backlog (runbook: docs/runbooks/RUNBOOK_INCIDENT_AND_ONCALL.md)."
+
+      - alert: ClaimSathiDeadLetterQueueNonZero
+        expr: claimsathi_evidence_queue_depth{status="dead_letter"} > 0 or claimsathi_outbox_queue_depth{status="dead_letter"} > 0
+        for: 1m
+        labels:
+          severity: critical
+          owner: platform-sre
+          slo: zero_dlq
+        annotations:
+          summary: "Dead-letter queue contains unprocessed jobs/events"
+          description: "Inspect evidence_jobs and outbox_events dead_letter rows immediately (runbook: docs/runbooks/RUNBOOK_INCIDENT_AND_ONCALL.md)."
+
+      - alert: ClaimSathiEvidenceQueueBacklog
+        expr: claimsathi_evidence_queue_depth{status="queued"} > 50
+        for: 10m
+        labels:
+          severity: warning
+          owner: platform-sre
+        annotations:
+          summary: "Evidence worker queue backlog exceeds 50 jobs"
+          description: "Scale async evidence workers horizontally to restore SLA."
+
+      - alert: ClaimSathiProviderFailureSpike
+        expr: sum(rate(claimsathi_provider_failures_total[5m])) by (stage, provider) > 0.1
+        for: 3m
+        labels:
+          severity: critical
+          owner: voice-ml-oncall
+        annotations:
+          summary: "External STT/LLM/TTS provider failure spike detected"
+          description: "Verify automated fallback provider and check upstream status (runbook: docs/runbooks/RUNBOOK_PROVIDER_OUTAGE_AND_INDIA_ONLY.md)."
+
+      - alert: ClaimSathiIndiaOnlyEgressBlocked
+        expr: increase(claimsathi_provider_failures_total{reason=~".*india_only.*|.*residency.*"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          owner: security-oncall
+        annotations:
+          summary: "India-only residency egress guard blocked an outbound call"
+          description: "Fail-closed guard prevented non-Indian egress. Confirm org processing_mode and endpoint allowlist (runbook: docs/runbooks/RUNBOOK_PROVIDER_OUTAGE_AND_INDIA_ONLY.md)."

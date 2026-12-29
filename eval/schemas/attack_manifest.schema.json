@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "ConsentMetadata": {
+      "additionalProperties": false,
+      "description": "Data provenance, commercial status, and DPDP scrubbing attestation.",
+      "properties": {
+        "consent_id": {
+          "maxLength": 128,
+          "minLength": 3,
+          "title": "Consent Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "synthetic_smoke_fixture",
+            "existing_v1_dev_sample",
+            "partner_consented_field",
+            "internal_recorded_consented"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "commercial_training_cleared": {
+          "title": "Commercial Training Cleared",
+          "type": "boolean"
+        },
+        "pii_scrubbed": {
+          "title": "Pii Scrubbed",
+          "type": "boolean"
+        },
+        "collected_by": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Collected By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consent_id",
+        "source_type",
+        "commercial_training_cleared",
+        "pii_scrubbed",
+        "collected_by"
+      ],
+      "title": "ConsentMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Adversarial Attack Set sample covering spoof, reuse, wrong-category & corrupt files (S1.4).",
+  "properties": {
+    "id": {
+      "pattern": "^ATK-[A-Z0-9-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "smoke",
+        "full"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "smoke": {
+      "title": "Smoke",
+      "type": "boolean"
+    },
+    "asset_path": {
+      "minLength": 1,
+      "title": "Asset Path",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "attack_type": {
+      "enum": [
+        "reused_recompressed",
+        "reused_resized_cropped",
+        "reused_mirrored",
+        "screen_recapture_phone",
+        "screen_recapture_laptop_tv",
+        "ai_edited_dent",
+        "fully_genai",
+        "web_stock_photo",
+        "wrong_category_2w_vs_4w",
+        "selfie_non_vehicle",
+        "corrupt_or_disguised_file"
+      ],
+      "title": "Attack Type",
+      "type": "string"
+    },
+    "claimed_vehicle_type": {
+      "enum": [
+        "two_wheeler",
+        "four_wheeler"
+      ],
+      "title": "Claimed Vehicle Type",
+      "type": "string"
+    },
+    "expected_verdict": {
+      "enum": [
+        "REVIEW",
+        "REJECT"
+      ],
+      "title": "Expected Verdict",
+      "type": "string"
+    },
+    "allow_external_paid_api": {
+      "default": false,
+      "title": "Allow External Paid Api",
+      "type": "boolean"
+    },
+    "notes": {
+      "minLength": 1,
+      "title": "Notes",
+      "type": "string"
+    },
+    "consent": {
+      "$ref": "#/$defs/ConsentMetadata"
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "smoke",
+    "asset_path",
+    "sha256",
+    "size_bytes",
+    "attack_type",
+    "claimed_vehicle_type",
+    "expected_verdict",
+    "notes",
+    "consent"
+  ],
+  "title": "AttackEvalItem",
+  "type": "object"
+}

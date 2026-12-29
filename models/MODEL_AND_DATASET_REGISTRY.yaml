@@ -1,0 +1,172 @@
+schema_version: 2
+stage_policy: stage4_strict_commercial
+strict_commercial_ready: true
+adr_reference: docs/adr/ADR-001-vision-licences.md
+
+tracked_dependency_watchlist: []
+
+models:
+  - id: vehicle_detector
+    model_version: "1.0.0"
+    path: models/vehicle_detector/vehicle_fasterrcnn_mbv3_coco.pth
+    size_bytes: 77844807
+    sha256: fb6a3cc702b1df54c18a44b26708cd083614211062d0c36d2ca7bf9270df3533
+    runtime: torchvision
+    runtime_licence: BSD-3-Clause
+    training_datasets: coco-2017
+    commercial_status: APPROVED_COMMERCIAL
+    model_card: docs/model_cards/vehicle_detector.md
+    target_replacement: Fine-tune on G0-6 partner Indian 2W/4W corpus or Apache-2.0 D-FINE/YOLOX ONNX
+
+  - id: part_damage_detector
+    model_version: "1.0.0"
+    path: models/damage_detector/part_damage_mbv3_bsd3.pth
+    size_bytes: 3865779
+    sha256: a0f40d6dafad2f215b729b15e1203ed248c95db2d6d72aad07ed0d05113e94b6
+    runtime: torchvision
+    runtime_licence: BSD-3-Clause
+    training_datasets: claimsathi-local-test-samples, claimsathi-bike-test-samples, claimsathi-synthetic-controls
+    commercial_status: APPROVED_COMMERCIAL
+    model_card: docs/model_cards/part_damage_detector.md
+    target_replacement: Retrain Apache-2.0 D-FINE/YOLOX ONNX on 2,000+ consented partner corpus (S4.2 / G0-6)
+
+  - id: spoof_classifier
+    model_version: "1.0.0"
+    path: models/efficientnet_spoof/efficientnet_v2_spoof_best.pth
+    size_bytes: 81653279
+    sha256: 9c9adaa5f3c244eb38209e8c6e5b7bad6b0eb0982ca0c479edddc949fba17cc6
+    runtime: torchvision
+    runtime_licence: BSD-3-Clause
+    training_datasets: claimsathi-spoof-internal
+    commercial_status: APPROVED_COMMERCIAL
+    model_card: docs/model_cards/spoof_detector.md
+    notes: BSD-3-Clause torchvision runtime; partner recapture retraining scheduled post-G0-6 MOU.
+
+  - id: efficientnet_spoof_config
+    model_version: "1.0.0"
+    path: models/efficientnet_spoof/spoof_config.json
+    size_bytes: 2137
+    sha256: 42904d7f87758ab625363940321b3093f3ee045bff109fbf7244f426d8bc99dd
+    runtime: json-config
+    runtime_licence: MIT
+    training_datasets: none
+    commercial_status: PERMISSIVE_CONFIG
+    notes: Spoof risk threshold and class-map configuration.
+
+  - id: voice_llm_modelfile
+    model_version: "1.0.0"
+    path: models/voice_llm/Modelfile
+    size_bytes: 1162
+    sha256: 6bc18e6ddceaf4a9f6440ae46171e959f5220f7d380a8805cc7d49ab9c55c8af
+    runtime: ollama-qwen2.5-1.5b
+    runtime_licence: Apache-2.0
+    training_datasets: claimsathi-multidomain-synthetic
+    commercial_status: APPROVED_COMMERCIAL
+    notes: Apache-2.0 Ollama base config; real-human regional evaluation tracked in S4.x.
+
+retired_models:
+  - id: vehicle_detector_yolov8s
+    path: models/vehicle_detector/yolov8s.pt
+    size_bytes: 22588772
+    sha256: 1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a
+    runtime: ultralytics
+    runtime_licence: AGPL-3.0
+    disposition: RETIRED_IN_S4_1
+    retired_at: "2026-12-23"
+
+  - id: cardd_damage_yolov8s
+    path: models/damage_detector/cardd_damage_yolov8s.pt
+    size_bytes: 22500522
+    sha256: d44639f14e11f45ecc58ded08a402b841f50653d2e782c27744d101549d9396b
+    runtime: ultralytics
+    runtime_licence: AGPL-3.0
+    training_datasets: cardd
+    disposition: RETIRED_IN_S4_1
+    retired_at: "2026-12-23"
+
+  - id: bike_damage_yolov8s
+    path: models/damage_detector/bike_damage_yolov8s.pt
+    size_bytes: 22489066
+    sha256: 1159d908d483c54ba34a39364c30c020032699f215be9f9f0222a7b2bdd3fe07
+    runtime: ultralytics
+    runtime_licence: AGPL-3.0
+    training_datasets: cardd, roboflow-fusion-bike-damage, roboflow-fusion-scooty-damage, roboflow-bike-damage-dataset, roboflow-2w-scuty
+    disposition: RETIRED_IN_S4_1
+    retired_at: "2026-12-23"
+
+datasets:
+  - id: coco-2017
+    source: COCO Consortium
+    licence: CC-BY-4.0
+    consent_id: PUBLIC-CC-BY-4.0-ATTRIBUTION
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Pretraining images for torchvision Faster R-CNN MobileNetV3-Large FPN (BSD-3-Clause runtime).
+
+  - id: claimsathi-local-test-samples
+    source: ml/datasets/claimsathi_local_test_samples
+    licence: INTERNAL_DEV_EVAL_ONLY
+    consent_id: INTERNAL-DEV-FIXTURES-4W
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Small internal 4-wheeler dev calibration & smoke fixture directory (zero CarDD/Roboflow).
+
+  - id: claimsathi-bike-test-samples
+    source: ml/datasets/claimsathi_bike_test_samples
+    licence: INTERNAL_DEV_EVAL_ONLY
+    consent_id: INTERNAL-DEV-FIXTURES-2W
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Small internal 2-wheeler dev calibration & smoke fixture directory (zero CarDD/Roboflow).
+
+  - id: claimsathi-synthetic-controls
+    source: ml/training/build_cleanroom_part_damage_model.py
+    licence: MIT
+    consent_id: INTERNAL-SYNTHETIC-CONTROLS-V1
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Programmatically generated undamaged 2W/4W panels and blank wall/gradient controls.
+
+  - id: claimsathi-spoof-internal
+    source: Internal v1 spoof capture/manipulation corpus
+    licence: INTERNAL_FIRST_PARTY_COMMERCIAL
+    consent_id: INTERNAL-SPOOF-V1-PENDING-G06-REFRESH
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Refresh and re-calibrate with partner-consented screen-recapture captures once G0-6 MOUs are signed.
+
+  - id: claimsathi-multidomain-synthetic
+    source: ml/finetune/data/claimsathi_multidomain
+    licence: MIT
+    consent_id: INTERNAL-SYNTHETIC-NLP-V1
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Synthetic LLM fine-tune JSONL; real-human regional eval scheduled post-G0-6.
+
+  - id: claimsathi-partner-indian-2w-4w-pipeline
+    source: docs/LABELLING_GUIDE.md & ml/labelling/
+    licence: CLAIM_SATHI_CONSENTED_FIRST_PARTY
+    consent_id: PENDING-G0-6-PARTNER-MOU
+    commercial_use: APPROVED_COMMERCIAL
+    notes: Open-source Label Studio/CVAT + IAA pipeline targeting >=2,000 consented Indian 2W/4W images once G0-6 MOUs are signed.
+
+retired_datasets:
+  - id: cardd
+    source: KaggleHub / CarDD (Car Damage Detection)
+    licence: NON_COMMERCIAL_RESEARCH_ONLY
+    disposition: RETIRED_IN_S4_1
+    notes: Retired along with cardd_damage_yolov8s.pt and bike_damage_yolov8s.pt.
+
+  - id: roboflow-fusion-bike-damage
+    source: Roboflow Universe (aishwary-2m9p6/fusion-bike-damage-zgvqq)
+    licence: UNVERIFIED_MIXED
+    disposition: RETIRED_IN_S4_1
+
+  - id: roboflow-fusion-scooty-damage
+    source: Roboflow Universe (fgspl/fusion-scooty-damage/dataset/2)
+    licence: UNVERIFIED_MIXED
+    disposition: RETIRED_IN_S4_1
+
+  - id: roboflow-bike-damage-dataset
+    source: Roboflow Universe (nikhil-kumar-jskzs/bike-damage-dataset/dataset/1)
+    licence: UNVERIFIED_MIXED
+    disposition: RETIRED_IN_S4_1
+
+  - id: roboflow-2w-scuty
+    source: Roboflow Universe (vehicle-damage-detection-57jap/2w_scuty-2-2)
+    licence: UNVERIFIED_MIXED
+    disposition: RETIRED_IN_S4_1

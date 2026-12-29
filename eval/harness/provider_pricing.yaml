@@ -1,0 +1,54 @@
+# Provider Pricing Table for Sarvam AI + Local Infrastructure Cost Tracking
+# Reference FX: 1 USD = 85.0 INR (excluding taxes)
+# NOTE: Sarvam AI unit prices are TBD — verify exact contractual rates with Sarvam AI before billing estimates.
+fx_usd_to_inr: 85.0
+
+providers:
+  sarvam-105b:
+    input_per_1m_usd: 0.0   # TBD — verify with Sarvam AI
+    output_per_1m_usd: 0.0  # TBD — verify with Sarvam AI
+    audio_per_min_usd: 0.0
+    tts_per_1m_chars_usd: 0.0
+    fixed_per_call_usd: 0.0
+
+  sarvam-105b-conversations:
+    input_per_1m_usd: 0.0   # TBD — verify with Sarvam AI
+    output_per_1m_usd: 0.0  # TBD — verify with Sarvam AI
+    audio_per_min_usd: 0.0
+    tts_per_1m_chars_usd: 0.0
+    fixed_per_call_usd: 0.0
+
+  sarvam-saaras-v4:
+    input_per_1m_usd: 0.0
+    output_per_1m_usd: 0.0
+    audio_per_min_usd: 0.0  # TBD — verify with Sarvam AI
+    tts_per_1m_chars_usd: 0.0
+    fixed_per_call_usd: 0.0
+
+  sarvam-bulbul-v4-flash:
+    input_per_1m_usd: 0.0
+    output_per_1m_usd: 0.0
+    audio_per_min_usd: 0.0
+    tts_per_1m_chars_usd: 0.0  # TBD — verify with Sarvam AI
+    fixed_per_call_usd: 0.0
+
+  sarvam-doc-ai:
+    input_per_1m_usd: 0.0
+    output_per_1m_usd: 0.0
+    audio_per_min_usd: 0.0
+    tts_per_1m_chars_usd: 0.0
+    fixed_per_call_usd: 0.0  # TBD — verify with Sarvam AI
+
+  local-deterministic:
+    input_per_1m_usd: 0.0
+    output_per_1m_usd: 0.0
+    audio_per_min_usd: 0.0
+    tts_per_1m_chars_usd: 0.0
+    fixed_per_call_usd: 0.0
+
+  local-vision-cpu:
+    input_per_1m_usd: 0.0
+    output_per_1m_usd: 0.0
+    audio_per_min_usd: 0.0
+    tts_per_1m_chars_usd: 0.0
+    fixed_per_call_usd: 0.0025

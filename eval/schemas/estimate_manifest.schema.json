@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "ConsentMetadata": {
+      "additionalProperties": false,
+      "description": "Data provenance, commercial status, and DPDP scrubbing attestation.",
+      "properties": {
+        "consent_id": {
+          "maxLength": 128,
+          "minLength": 3,
+          "title": "Consent Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "synthetic_smoke_fixture",
+            "existing_v1_dev_sample",
+            "partner_consented_field",
+            "internal_recorded_consented"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "commercial_training_cleared": {
+          "title": "Commercial Training Cleared",
+          "type": "boolean"
+        },
+        "pii_scrubbed": {
+          "title": "Pii Scrubbed",
+          "type": "boolean"
+        },
+        "collected_by": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Collected By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consent_id",
+        "source_type",
+        "commercial_training_cleared",
+        "pii_scrubbed",
+        "collected_by"
+      ],
+      "title": "ConsentMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Repair Estimate Calibration & Benchmark Set item (S1.5).",
+  "properties": {
+    "id": {
+      "pattern": "^EST-[A-Z0-9-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "smoke",
+        "full"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "smoke": {
+      "title": "Smoke",
+      "type": "boolean"
+    },
+    "vehicle_type": {
+      "enum": [
+        "two_wheeler",
+        "four_wheeler"
+      ],
+      "title": "Vehicle Type",
+      "type": "string"
+    },
+    "vehicle_make_model": {
+      "maxLength": 128,
+      "minLength": 2,
+      "title": "Vehicle Make Model",
+      "type": "string"
+    },
+    "city_tier": {
+      "enum": [
+        "tier_1",
+        "tier_2",
+        "tier_3"
+      ],
+      "title": "City Tier",
+      "type": "string"
+    },
+    "amount_band": {
+      "enum": [
+        "under_50000",
+        "gte_50000"
+      ],
+      "title": "Amount Band",
+      "type": "string"
+    },
+    "approved_total_inr": {
+      "exclusiveMinimum": 0,
+      "title": "Approved Total Inr",
+      "type": "integer"
+    },
+    "image_paths": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Image Paths",
+      "type": "array"
+    },
+    "image_sha256s": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Image Sha256S",
+      "type": "array"
+    },
+    "detected_damages_seed": {
+      "items": {
+        "type": "object"
+      },
+      "title": "Detected Damages Seed",
+      "type": "array"
+    },
+    "invoice_ref": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Invoice Ref",
+      "type": "string"
+    },
+    "is_partner_invoice": {
+      "title": "Is Partner Invoice",
+      "type": "boolean"
+    },
+    "consent": {
+      "$ref": "#/$defs/ConsentMetadata"
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "smoke",
+    "vehicle_type",
+    "vehicle_make_model",
+    "city_tier",
+    "amount_band",
+    "approved_total_inr",
+    "image_paths",
+    "image_sha256s",
+    "invoice_ref",
+    "is_partner_invoice",
+    "consent"
+  ],
+  "title": "EstimateEvalItem",
+  "type": "object"
+}

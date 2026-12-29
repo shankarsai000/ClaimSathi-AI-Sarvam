@@ -1,0 +1,201 @@
+{
+  "$defs": {
+    "ConsentMetadata": {
+      "additionalProperties": false,
+      "description": "Data provenance, commercial status, and DPDP scrubbing attestation.",
+      "properties": {
+        "consent_id": {
+          "maxLength": 128,
+          "minLength": 3,
+          "title": "Consent Id",
+          "type": "string"
+        },
+        "source_type": {
+          "enum": [
+            "synthetic_smoke_fixture",
+            "existing_v1_dev_sample",
+            "partner_consented_field",
+            "internal_recorded_consented"
+          ],
+          "title": "Source Type",
+          "type": "string"
+        },
+        "commercial_training_cleared": {
+          "title": "Commercial Training Cleared",
+          "type": "boolean"
+        },
+        "pii_scrubbed": {
+          "title": "Pii Scrubbed",
+          "type": "boolean"
+        },
+        "collected_by": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Collected By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "consent_id",
+        "source_type",
+        "commercial_training_cleared",
+        "pii_scrubbed",
+        "collected_by"
+      ],
+      "title": "ConsentMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Golden Voice Set entry covering transcription, slots, and workflow boundary cases (S1.1).",
+  "properties": {
+    "id": {
+      "pattern": "^VOICE-[A-Z0-9-]+$",
+      "title": "Id",
+      "type": "string"
+    },
+    "dataset_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "enum": [
+        "1.0.0"
+      ],
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "smoke",
+        "full"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "smoke": {
+      "title": "Smoke",
+      "type": "boolean"
+    },
+    "language": {
+      "enum": [
+        "en-IN",
+        "hi-IN",
+        "hinglish",
+        "kn-IN",
+        "te-IN",
+        "ta-IN",
+        "mr-IN"
+      ],
+      "title": "Language",
+      "type": "string"
+    },
+    "audio_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Audio Path"
+    },
+    "audio_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Audio Sha256"
+    },
+    "ambient_condition": {
+      "enum": [
+        "indoor_quiet",
+        "roadside_traffic",
+        "vehicle_cabin",
+        "crowd_background",
+        "synthetic_text"
+      ],
+      "title": "Ambient Condition",
+      "type": "string"
+    },
+    "recording_device": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Recording Device",
+      "type": "string"
+    },
+    "reference_transcript": {
+      "minLength": 1,
+      "title": "Reference Transcript",
+      "type": "string"
+    },
+    "slice_tags": {
+      "items": {
+        "enum": [
+          "clean_narration",
+          "code_mixed",
+          "registration_number",
+          "date_amount",
+          "model_with_number",
+          "self_correction",
+          "long_pause",
+          "high_impact_emotion",
+          "prompt_injection",
+          "silence_or_greeting",
+          "telephony_8khz"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Slice Tags",
+      "type": "array"
+    },
+    "expected_slots": {
+      "title": "Expected Slots",
+      "type": "object"
+    },
+    "expected_language": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Language"
+    },
+    "allow_external_paid_api": {
+      "default": true,
+      "title": "Allow External Paid Api",
+      "type": "boolean"
+    },
+    "is_synthetic_identifier": {
+      "default": true,
+      "title": "Is Synthetic Identifier",
+      "type": "boolean"
+    },
+    "consent": {
+      "$ref": "#/$defs/ConsentMetadata"
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "smoke",
+    "language",
+    "ambient_condition",
+    "recording_device",
+    "reference_transcript",
+    "slice_tags",
+    "consent"
+  ],
+  "title": "VoiceEvalItem",
+  "type": "object"
+}

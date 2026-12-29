@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "format_source": "synthetic_iaa_qa_fixture",
+  "notes": "Clean synthetic 20-image QA fixture (20% = 4 double-labelled images) validating ml/labelling/iaa_checker.py pending G0-6 partner MOUs.",
+  "images": [
+    {
+      "image_id": "SYN-4W-001",
+      "vehicle_category": "four_wheeler",
+      "consent_id": "SYNTHETIC-QA-FIXTURE-001",
+      "pii_redacted": true,
+      "annotator_submissions": [
+        {
+          "annotator_id": "ann_a",
+          "boxes": [
+            {"part_name": "bumper_front", "damage_type": "dent", "severity": "moderate", "bbox": [100, 200, 320, 340]},
+            {"part_name": "windshield", "damage_type": "shatter", "severity": "severe", "bbox": [150, 50, 480, 180]}
+          ]
+        },
+        {
+          "annotator_id": "ann_b",
+          "boxes": [
+            {"part_name": "bumper_front", "damage_type": "dent", "severity": "moderate", "bbox": [104, 204, 322, 336]},
+            {"part_name": "windshield", "damage_type": "shatter", "severity": "severe", "bbox": [152, 52, 478, 178]}
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "SYN-4W-002",
+      "vehicle_category": "four_wheeler",
+      "consent_id": "SYNTHETIC-QA-FIXTURE-001",
+      "pii_redacted": true,
+      "annotator_submissions": [
+        {
+          "annotator_id": "ann_a",
+          "boxes": [
+            {"part_name": "front_left_door", "damage_type": "scratch", "severity": "minor", "bbox": [200, 180, 410, 350]},
+            {"part_name": "headlamp", "damage_type": "crack", "severity": "severe", "bbox": [50, 190, 160, 270]}
+          ]
+        },
+        {
+          "annotator_id": "ann_b",
+          "boxes": [
+            {"part_name": "front_left_door", "damage_type": "scratch", "severity": "minor", "bbox": [205, 182, 405, 348]},
+            {"part_name": "headlamp", "damage_type": "crack", "severity": "severe", "bbox": [52, 192, 158, 268]}
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "SYN-2W-003",
+      "vehicle_category": "two_wheeler",
+      "consent_id": "SYNTHETIC-QA-FIXTURE-001",
+      "pii_redacted": true,
+      "annotator_submissions": [
+        {
+          "annotator_id": "ann_a",
+          "boxes": [
+            {"part_name": "fuel_tank", "damage_type": "dent", "severity": "moderate", "bbox": [220, 140, 390, 260]},
+            {"part_name": "fairing", "damage_type": "missing_broken", "severity": "severe", "bbox": [400, 150, 520, 320]}
+          ]
+        },
+        {
+          "annotator_id": "ann_b",
+          "boxes": [
+            {"part_name": "fuel_tank", "damage_type": "dent", "severity": "moderate", "bbox": [224, 142, 386, 258]},
+            {"part_name": "fairing", "damage_type": "missing_broken", "severity": "severe", "bbox": [402, 152, 518, 318]}
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "SYN-2W-004",
+      "vehicle_category": "two_wheeler",
+      "consent_id": "SYNTHETIC-QA-FIXTURE-001",
+      "pii_redacted": true,
+      "annotator_submissions": [
+        {
+          "annotator_id": "ann_a",
+          "boxes": [
+            {"part_name": "silencer", "damage_type": "scratch", "severity": "minor", "bbox": [120, 260, 340, 330]},
+            {"part_name": "tail_lamp", "damage_type": "crack", "severity": "moderate", "bbox": [460, 160, 540, 220]}
+          ]
+        },
+        {
+          "annotator_id": "ann_b",
+          "boxes": [
+            {"part_name": "silencer", "damage_type": "scratch", "severity": "minor", "bbox": [122, 262, 338, 328]},
+            {"part_name": "tail_lamp", "damage_type": "crack", "severity": "moderate", "bbox": [462, 162, 538, 218]}
+          ]
+        }
+      ]
+    },
+    {"image_id": "SYN-4W-005", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-006", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-007", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-008", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-009", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-010", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-011", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-4W-012", "vehicle_category": "four_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-013", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-014", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-015", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-016", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-017", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-018", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-019", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]},
+    {"image_id": "SYN-2W-020", "vehicle_category": "two_wheeler", "consent_id": "SYNTHETIC-QA-FIXTURE-001", "pii_redacted": true, "annotator_submissions": [{"annotator_id": "ann_a", "boxes": []}]}
+  ]
+}

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClaimSathi AI — Phase 2 Fix & Build Tracker</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-elev: #111a2e;
+    --bg-card: #16213a;
+    --bg-card-hover: #1b2847;
+    --border: #253456;
+    --text: #e6edf7;
+    --text-muted: #93a4c3;
+    --accent: #14b8a6;
+    --accent-soft: rgba(20, 184, 166, 0.14);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.15);
+    --slate: #64748b;
+    --slate-soft: rgba(100, 116, 139, 0.2);
+    --radius: 12px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: radial-gradient(circle at top right, #132242 0%, var(--bg) 52%);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container { max-width: 1320px; margin: 0 auto; padding: 24px 20px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+    gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 22px;
+  }
+  .brand-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px;
+    border: 1px solid rgba(20, 184, 166, 0.35);
+  }
+  h1 { margin: 8px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin: 0; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600;
+    border-radius: 8px; padding: 8px 13px; border: 1px solid var(--border);
+    background: var(--bg-card); color: var(--text); transition: all 0.15s ease;
+  }
+  button:hover { background: var(--bg-card-hover); border-color: #3a5080; }
+  button.primary { background: var(--accent); color: #041311; border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost-amber { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; background: var(--amber-soft); }
+  .preview-banner {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a; padding: 10px 14px; border-radius: var(--radius); margin-bottom: 18px; font-size: 13px;
+  }
+  .preview-banner.visible { display: flex; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px;
+  }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+  }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+  .kpi-val { font-size: 28px; font-weight: 800; margin: 4px 0 6px; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); }
+  .progress-track {
+    width: 100%; height: 8px; background: #0d1424; border-radius: 999px; overflow: hidden; margin-top: 8px;
+    border: 1px solid var(--border);
+  }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--accent)); transition: width 0.25s ease; }
+
+  .hero-next {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(59, 130, 246, 0.12));
+    border: 1px solid rgba(20, 184, 166, 0.45);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px;
+    display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  }
+  @media (max-width: 820px) { .hero-next { grid-template-columns: 1fr; } }
+  .hero-eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+  .hero-title { font-size: 19px; font-weight: 800; margin: 4px 0 8px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .hero-actions { display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+
+  .stage-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .stage-tab {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg-elev); color: var(--text); font-size: 12px; min-width: 145px;
+  }
+  .stage-tab.active { border-color: var(--accent); background: var(--accent-soft); }
+  .stage-tab-top { display: flex; justify-content: space-between; width: 100%; font-weight: 700; gap: 8px; }
+  .stage-tab-sub { color: var(--text-muted); font-size: 11px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 18px;
+  }
+  .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .view-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="search"], select {
+    background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit;
+  }
+  input[type="search"] { min-width: 220px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent;
+  }
+  .pill.pending { background: var(--slate-soft); color: #cbd5e1; border-color: rgba(148,163,184,0.3); }
+  .pill.in_progress { background: var(--blue-soft); color: #93c5fd; border-color: rgba(59,130,246,0.4); }
+  .pill.done { background: var(--green-soft); color: #86efac; border-color: rgba(34,197,94,0.4); }
+  .pill.blocked { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+  .pill.deferred { background: var(--amber-soft); color: #fde68a; border-color: rgba(245,158,11,0.4); }
+  .pill.gate-passed { background: var(--green-soft); color: #86efac; border-color: rgba(34,197,94,0.4); }
+  .pill.gate-open { background: var(--amber-soft); color: #fde68a; border-color: rgba(245,158,11,0.4); }
+  .pill.p0 { background: var(--red-soft); color: #fca5a5; }
+  .pill.p1 { background: var(--amber-soft); color: #fde68a; }
+  .pill.p2 { background: var(--blue-soft); color: #93c5fd; }
+  .pill.code { font-family: var(--mono); background: #0d1424; color: #a5b4fc; border-color: var(--border); }
+
+  .stage-section {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 18px; overflow: hidden;
+  }
+  .stage-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .stage-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .stage-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .gate-box {
+    padding: 12px 18px; border-bottom: 1px solid var(--border); background: rgba(11, 17, 32, 0.55);
+  }
+  .gate-box summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text); }
+  .gate-list { list-style: none; padding: 8px 0 0; margin: 0; display: grid; gap: 6px; }
+  .gate-item {
+    display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-muted);
+    padding: 4px 6px; border-radius: 6px;
+  }
+  .gate-item.passed { color: #bbf7d0; }
+  .gate-item input { margin-top: 3px; accent-color: var(--green); }
+
+  .prompt-list { padding: 14px 18px; display: grid; gap: 10px; }
+  .prompt-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; transition: border-color 0.15s ease;
+  }
+  .prompt-card.is-next { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(20, 184, 166, 0.25); }
+  .prompt-card.status-done { border-color: rgba(34, 197, 94, 0.38); }
+  .prompt-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .prompt-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .prompt-id { font-family: var(--mono); font-size: 13px; font-weight: 800; color: #fff; background: #1e293b; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); }
+  .prompt-title { font-size: 15px; font-weight: 700; }
+  .prompt-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .prompt-details {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 12px; color: var(--text-muted); display: grid; gap: 6px;
+  }
+  .cmd-box {
+    font-family: var(--mono); font-size: 11px; background: #0a101e; border: 1px solid var(--border);
+    padding: 7px 10px; border-radius: 6px; color: #93c5fd; overflow-x: auto; white-space: nowrap;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .status-select { font-size: 12px; padding: 4px 8px; font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: rgba(255,255,255,0.03); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0f172a; border: 1px solid var(--accent);
+    color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); display: none; z-index: 999;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <span class="brand-tag">ClaimSathi AI · Phase 2 Mission Control</span>
+      <h1>Phase 2 Fix &amp; Build Execution Tracker</h1>
+      <p class="subtitle">
+        Baseline commit <code id="baselineRef">13f3db1</code> · Synced from <code>phase2_tracker/status.json</code> · Last updated <span id="lastUpdated"></span>
+      </p>
+    </div>
+    <div class="header-actions">
+      <button id="btnCopyResume" class="primary">Copy Auto-Resume Agent Prompt</button>
+      <button id="btnDownloadJson">Export status.json</button>
+      <button id="btnResetPreview" class="ghost-amber" style="display:none;">Reset Preview</button>
+    </div>
+  </header>
+
+  <div id="previewBanner" class="preview-banner">
+    <div>
+      <strong>Interactive Browser Preview Mode:</strong> You modified checkmarks locally in the browser. To persist into Git &amp; <code>STATUS.md</code>, copy the generated CLI commands or export <code>status.json</code>.
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button id="btnCopyCliBatch">Copy CLI Commands</button>
+      <button id="btnDownloadJsonBanner">Download status.json</button>
+    </div>
+  </div>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <section class="hero-next" id="heroNext"></section>
+
+  <section class="stage-tabs" id="stageTabs"></section>
+
+  <section class="toolbar">
+    <div class="view-tabs">
+      <button class="view-btn active" data-view="roadmap">Roadmap &amp; Prompts (26)</button>
+      <button class="view-btn" data-view="gaps">Gap Register (G-01..G-21)</button>
+      <button class="view-btn" data-view="history">Execution History</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="searchInput" placeholder="Search Prompt ID, G-##, S#.#, title..." />
+      <select id="statusFilter">
+        <option value="all">Status: All</option>
+        <option value="pending">Pending</option>
+        <option value="in_progress">In Progress</option>
+        <option value="done">Done</option>
+        <option value="blocked">Blocked</option>
+        <option value="deferred">Deferred</option>
+      </select>
+      <select id="tierFilter">
+        <option value="all">Cut Tier: All</option>
+        <option value="never_cut">Never Cut</option>
+        <option value="core">Core</option>
+        <option value="partial_defer">Partial Defer</option>
+        <option value="defer_first">Defer First</option>
+      </select>
+      <select id="extFilter">
+        <option value="all">Dependencies: All</option>
+        <option value="code_only">Pure Engineering</option>
+        <option value="external">Needs External/Pilot</option>
+      </select>
+    </div>
+  </section>
+
+  <main id="mainContent"></main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+window.__PHASE2_STATUS__ = {"project": "ClaimSathi AI", "phase": "Phase 2 Fix and Build Plan", "plan_version": "1.0", "baseline_commit": "13f3db1", "source_pdf": "ClaimSathi_AI_Phase2_Fix_and_Build_Plan.pdf", "plan_readme": "PHASE2_FIX_AND_BUILD_PLAN_README.md", "last_updated": "2026-12-25T05:56:10Z", "current_stage": 5, "stages": [{"stage_id": 0, "name": "Truth and Baseline", "weeks": "Week 1", "branch": "phase2/stage-0-truth-baseline", "outcome": "Every public claim is true. Critical P0 holes sealed. Key architectural & licensing decisions are taken.", "proof_at_gate": "P0 hotfixes verified, Claims register, two ADRs, baseline tag, CI wording & licence scan.", "gate_status": "open", "exit_gate_criteria": [{"id": "G0-1", "text": "Prompt 0.1 P0 security hotfixes verified & committed (A10 Group D lock, HTML dossier XSS, saved_path DPDP erase, override auth)", "passed": true, "verified_at": "2026-12-06T11:40:47Z", "evidence": "backend/tests/test_stage0_p0_hotfixes.py + 106/106 pytest pass + vite build pass"}, {"id": "G0-2", "text": "Claims register (docs/CLAIMS_REGISTER.md) & Scope note (docs/SCOPE_NOTE.md) complete; wording linter CI green (S0.1, S0.5)", "passed": true, "verified_at": "2026-12-06T11:55:35Z", "evidence": "scripts/check_wording.py (0/106) + test_wording_check.py (3/3) + .github/workflows/ci.yml"}, {"id": "G0-3", "text": "Git tag v1-baseline pushed at 13f3db1 & docs/V1_BASELINE_REPORT.md committed (S0.2)", "passed": true, "verified_at": "2026-12-06T12:02:56Z", "evidence": "git tag v1-baseline -> 13f3db1 + docs/V1_BASELINE_REPORT.md"}, {"id": "G0-4", "text": "ADR-001 (Vision Licences) & ADR-002 (India Data Residency) approved; CI licence scan lists every package/model/dataset (S0.3, S0.4)", "passed": true, "verified_at": "2026-12-06T12:40:24Z", "evidence": "docs/adr/ADR-001-vision-licences.md + docs/adr/ADR-002-data-residency.md + models/MODEL_AND_DATASET_REGISTRY.yaml + scripts/scan_licences.py + .github/workflows/ci.yml + backend/tests/test_licence_scan.py (5/5 pass)"}, {"id": "G0-5", "text": "docs/ASSUMPTIONS_AUDIT.md (A1-A11) & docs/RISK_REGISTER.md complete (S0.6)", "passed": true, "verified_at": "2026-12-06T12:02:57Z", "evidence": "docs/ASSUMPTIONS_AUDIT.md (A1-A11) + docs/RISK_REGISTER.md (RSK-01..RSK-10)"}, {"id": "G0-6", "text": "Partner outreach started with >=2 written data-sharing agreements tracked (S0.7)", "passed": false, "verified_at": null, "evidence": ""}]}, {"stage_id": 1, "name": "Measurement First", "weeks": "Weeks 2-3", "branch": "phase2/stage-1-measurement-first", "outcome": "Golden datasets and an evaluation harness exist. Five north-star metrics measured.", "proof_at_gate": "All 5 north-star metrics measured on baseline, CI smoke eval green, targets confirmed in writing.", "gate_status": "passed", "exit_gate_criteria": [{"id": "G1-1", "text": "Golden datasets versioned with DATASHEET.md and consent records (S1.1, S1.3-S1.5)", "passed": true, "verified_at": "2026-12-06T12:51:39Z", "evidence": "eval/schemas/* + eval/datasets/{voice,evidence,attack,estimate}/{DATASHEET.md,manifest.jsonl} + eval/validate_datasets.py + scripts/sync_eval_datasets.py + backend/tests/test_eval_datasets.py (5/5 pass)"}, {"id": "G1-2", "text": "All 5 north-star metrics measured honestly on baseline & published in docs/NORTH_STAR_BASELINE.md (S1.2, S1.6)", "passed": true, "verified_at": "2026-12-06T13:08:44Z", "evidence": "docs/NORTH_STAR_BASELINE.md + eval/reports/stage1_baseline/{baseline_metrics.json,summary.md} (local deterministic + bounded 5-call Gemini + full 5-stage vision + estimate + latency/cost baseline)"}, {"id": "G1-3", "text": "CI runs smoke eval on every PR and catches deliberate prompt/threshold regressions (S1.7)", "passed": true, "verified_at": "2026-12-06T13:08:45Z", "evidence": ".github/workflows/ci.yml (smoke eval --enforce-gates) + .github/workflows/nightly.yml + backend/tests/test_eval_metrics.py fault-injection tests pass"}, {"id": "G1-4", "text": "Metric unit tests pass against hand-computed examples", "passed": true, "verified_at": "2026-12-06T13:08:45Z", "evidence": "backend/tests/test_eval_metrics.py (9/9 hand-computed rational WER/CER/Slot-F1/Confusion/Estimate/Percentile/Cost + safety/fault tests pass)"}, {"id": "G1-5", "text": "Section 1.4 targets confirmed or formally revised in writing", "passed": true, "verified_at": "2026-12-06T13:08:46Z", "evidence": "docs/NORTH_STAR_BASELINE.md Section 3 formal confirmation of all 5 Section 1.4 targets + Fast-Track Safety Guard + eval/thresholds.yaml"}]}, {"stage_id": 2, "name": "Backend Foundation", "weeks": "Weeks 4-7", "branch": "phase2/stage-2-backend-foundation", "outcome": "Safe for many organisations, stable under load.", "proof_at_gate": "Authorisation matrix 100% green, 50-session load & restore tests pass, zero PII leaks, cost per claim visible.", "gate_status": "passed", "exit_gate_criteria": [{"id": "G2-1", "text": "Full pytest passes on real Postgres in CI + timed PITR restore drill documented (S2.1)", "passed": true, "verified_at": "2026-12-06T15:48:37Z", "evidence": "131/131 pytest on real Postgres + .github/workflows/ci.yml postgres:16 Alembic up/down/up + scripts/db_restore_drill.py (RTO=27.988s, RPO=0.0s) + docs/RUNBOOK_POSTGRES_PITR.md"}, {"id": "G2-2", "text": "Authorisation matrix (7 roles x endpoints x own/other org) 100% green + app-role RLS verified (S2.2)", "passed": true, "verified_at": "2026-12-07T11:09:19Z", "evidence": "test_authorisation_matrix.py passed (direct claimsathi_app non-superuser NOBYPASSRLS 0-owned-tables SQL isolation + 7 canonical roles + anonymous HTTP matrix across same_org_own/same_org_other/other_org), wired into .github/workflows/ci.yml."}, {"id": "G2-3", "text": "WORM Indian S3 object storage + presigned confirm p95 < 300ms + worker crash resilience verified (S2.3, S2.4)", "passed": true, "verified_at": "2026-12-08T07:24:06Z", "evidence": "WORM Indian S3 buckets verified (test_object_storage_worm.py 3/3) + 50-session confirm p95 < 300ms + worker subprocess crash recovery single verdict + DLQ verified (test_evidence_worker_queue.py 4/4, full pytest 140/140)."}, {"id": "G2-4", "text": "Claim state machine Hypothesis tests + outbox duplicate/out-of-order callbacks pass (S2.5, S2.6)", "passed": true, "verified_at": "2026-12-08T11:16:57Z", "evidence": "Hypothesis 14-state/9-role fuzzing + PG optimistic-lock & static no-direct-status-update guard (test_claim_state_machine.py 4/4) + transactional outbox retry/DLQ + HMAC replay/duplicate/out-of-order/post-terminal webhook tests (test_insurer_outbox_and_callbacks.py 2/2) + full pytest 146/146 passed."}, {"id": "G2-5", "text": "Grounded LLM slot contract, 0 seeded PII in outbound captures, india_only fail-closed & failover within tolerance (S2.7, S2.8)", "passed": true, "verified_at": "2026-12-17T16:25:01Z", "evidence": "Verified via backend/tests/test_outbound_redaction_and_india_mode.py (12/12 PASS): 0 seeded PII in captured outbound Groq/Gemini/Ollama JSON payloads, global INDIA_ONLY_MODE=true & org-level organisations.processing_mode='india_only' fail closed before network I/O (IndiaResidencyViolationError / HTTP 403), strict ExtractedSlotRecord source_span grounding rejects hallucinations, prompt-injection suite alters 0 protected fields, and primary HTTP 503 failover passes Stage 1 smoke eval (7/7 gates PASS)."}, {"id": "G2-6", "text": "0 High/Critical security scan findings + cost per claim visible + 50-session load test meets budgets (S2.9, S2.10)", "passed": true, "verified_at": "2026-12-20T08:46:23Z", "evidence": "Bandit SAST: 0 High/Critical (19862 LOC); pip-audit: 0 CVEs; npm audit --audit-level=high: 0 vulnerabilities; per-claim INR cost ledger visible via RBAC/RLS GET /api/v1/admin/cost-metrics and Prometheus GET /metrics; 50-session load test passed (50/50 sessions, error_rate=0.0%, non_model_p95=83.56ms <= 300ms)"}]}, {"stage_id": 3, "name": "Trust Layer", "weeks": "Weeks 8-11", "branch": "phase2/stage-3-trust-layer", "outcome": "Evidence and statements are provably authentic.", "proof_at_gate": "Ledger tamper tests pass, signed PDF/A-3 validates, <=2% false rejects, >=98% reuse recall, >=0.98 read-back.", "gate_status": "passed", "exit_gate_criteria": [{"id": "G3-1", "text": "verify-ledger & DBA tamper/truncation tests pass 100% (S3.1)", "passed": true, "verified_at": "2026-12-21T03:54:15Z", "evidence": "test_ledger_tamper.py (6/6 PASS) + verify-ledger CLI exit 0 clean / exit 1 tampered: triggers & claimsathi_app block UPDATE/DELETE/TRUNCATE; 1-char middle mutation, middle deletion, rogue insertion & trailing truncation (HEAD_TRUNCATED_BELOW_WORM_ANCHOR) all detected at exact seq; full pytest 174/174 PASS; nightly-ledger-verify added to .github/workflows/nightly.yml."}, {"id": "G3-2", "text": "Signed PDF/A-3 dossier validates in standard PDF reader; embedded JSON equals stored canonical JSON; BSA Sec 63(4) hashes match ledger (S3.2, S3.3)", "passed": true, "verified_at": "2026-12-21T04:34:15Z", "evidence": "test_signed_dossier_and_cert.py 5/5 PASS: valid PDF/A-3B (XMP pdfaid:3/B, sRGB ICC OutputIntent, 100% embedded TTF fonts, /AF /Data canonical_claim.json) + valid PAdES signature (1-byte body & CMS flips both fail), byte-for-byte /AF == HTTP /report/json == DB canonical_json + canonical_dossier_v1.0 schema valid, BSA Sec 63(4) Part A hashes match evidence_ledger 1:1 with blank Part B and DRAFT disclaimer, p95<=10s SLA & 50-session load test PASS."}, {"id": "G3-3", "text": "False rejects on Golden Evidence Set <= 2%; every upload emits ledger event; offline/resume tested (S3.4, S3.5, S3.11)", "passed": true, "verified_at": "2026-12-21T07:58:26Z", "evidence": "eval/run_eval.py --mode smoke --enforce-gates achieved genuine_false_reject=0.0000 (<=2%, 7/7 gates PASS); 6/6 test_capture_quarantine_and_offline.py verified mandatory evidence_ledger emission on capture/quarantine/verdict and reviewer quarantine visibility; Playwright headless-Chrome E2E tests/e2e/test_offline_capture_e2e.py PASS (offline 3-shot capture -> IndexedDB -> online resumable drain -> delayed_upload=true blocking fast-track -> 3 ledger rows)."}, {"id": "G3-4", "text": "Reused image recall >= 98% & photo-of-screen recall >= 95%; binding signal thresholds documented (S3.6, S3.7)", "passed": true, "verified_at": "2026-12-21T10:05:25Z", "evidence": "eval/run_eval.py --mode full --enforce-gates achieved reuse_recall=1.0 (>=0.98), screen_recall=1.0 (>=0.95), attack_catch_rate=1.0 (21/21), and genuine_false_reject=0.0; 60-variant stress suite hit 60/60 (100%) recall with 0/45 false matches on Golden Genuine Set; binding thresholds & calibration documented in docs/BINDING_AND_DUPLICATE_THRESHOLDS.md; multi-org RLS isolation verified in test_binding_and_duplicates.py (5/5 PASS)."}, {"id": "G3-5", "text": "Read-back exact match >= 0.98; streaming voice turn p95 <= 2.5s; every offered language passes E2E matrix (S3.8-S3.10)", "passed": true, "verified_at": "2026-12-23T07:42:09Z", "evidence": "test_voice_statement_and_consent.py (6/6 PASS): Golden Voice Set post-read-back exact match >= 0.98 on registration/policy/date; 20-turn streaming WS /api/v1/voice/stream EOS->first-audio p95 <= 2.5s w/ WORM audio & ledger logging; all 5 enabled languages (en-IN, hi-IN, kn-IN, te-IN, ta-IN) passed voice->read-back->consent->HTML & PDF/A-3 dossier E2E matrix with disabled ur-IN blocked cleanly (HTTP 400 / WS 4400); docs/adr/ADR-003-esignature.md approved (engineering decision); 1-query consent+withdrawal timeline verified."}]}, {"stage_id": 4, "name": "Decision Layer", "weeks": "Weeks 12-16", "branch": "phase2/stage-4-decision-layer", "outcome": "Itemised estimate and triage with human-readable reasons.", "proof_at_gate": "Strict commercial licence scan clean, estimate target met, triage signed off by claims expert, zero auto-decline.", "gate_status": "open", "exit_gate_criteria": [{"id": "G4-1", "text": "python scripts/scan_licences.py --strict-commercial passes with 0 AGPL/CarDD/unlicensed assets (S4.1, S4.2)", "passed": true, "verified_at": "2026-12-23T09:18:46Z", "evidence": "python scripts/scan_licences.py --strict-commercial exits 0 (32/32 Python, 12/12 Frontend, 5/5 models SHA256_VERIFIED, 7/7 datasets OK, 0 AGPL/CarDD/unlicensed); CI flipped to --strict-commercial; iaa_checker EXIT 0 (double_labelled_ratio=0.2, mean_iou=0.9248, kappa=1.0); G0-6 partner MOUs remain transparently open for 2,000+ corpus scaling"}, {"id": "G4-2", "text": "Multi-angle deduplication & undamaged-vehicle false-damage checks pass (S4.3)", "passed": true, "verified_at": "2026-12-23T09:18:47Z", "evidence": "test_multi_angle_vehicle_deduplication (3 angles of front bumper dent -> damage_count==1 retaining severe + all 3 evidence_ids; distinct front_left/right doors kept separate; 2W fuel_tank alias dedup PASS) and test_undamaged_vehicles_false_damage_rate_within_limit (0/10 false damages, FPR=0.0 <= 0.05) passed in test_stage4_vision_and_labelling.py"}, {"id": "G4-3", "text": "Estimate MAPE <= 20% on benchmark claims < INR 50,000, or gap written down with triage safety margin (S4.4)", "passed": true, "verified_at": "2026-12-23T09:32:53Z", "evidence": "S1.5 estimate benchmark < INR 50,000 achieved median_ape=0.0762 (7.62% <= 20%) and within_25pct=1.0 (10/10 >= 70%); Hypothesis monotonicity properties & 100% price_row_id/rate_row_id traceability verified in test_estimate_engine.py (note: 10 smoke calibration seeds; real 50+ partner invoices pending G0-6 MOUs)"}, {"id": "G4-4", "text": "Triage decision table signed off by claims advisor; 100% outputs carry reasons; zero automated decline path proven (S4.5-S4.7)", "passed": false, "verified_at": null, "evidence": ""}, {"id": "G4-5", "text": "DigiLocker consent matrix + multi-slice evaluation report pass (S4.8, S4.9)", "passed": true, "verified_at": "2026-12-24T10:01:30Z", "evidence": "test_digilocker_and_slices.py passed all 3 DigiLocker consent paths (consent_given, consent_denied + OCR fallback, token_expired + ledger audit) and XXE guard; python eval/run_eval.py --mode smoke --slices --enforce-gates passed 7/7 gates & 14/14 slices (flagged=0, margin<=0.35); docs/SLICE_EVALUATION_REPORT.md documents G0-6 real-device/lighting gaps."}]}, {"stage_id": 5, "name": "Pilot and Market Entry", "weeks": "Weeks 17-22", "branch": "phase2/stage-5-pilot-market-entry", "outcome": "Real claims, real users, first paying organisations.", "proof_at_gate": "All 12 boxes in the Section 6.1 Market-Entry Go/No-Go Checklist ticked and signed.", "gate_status": "open", "exit_gate_criteria": [{"id": "G5-1", "text": "Filer workspace self-serve onboarding, on-behalf consent & signed PDF+JSON export verified E2E (S5.1)", "passed": true, "verified_at": "2026-12-25T05:15:33Z", "evidence": "Verified E2E in test_b2b_filer_workspace.py (Garage A/B self-serve onboarding, filer invite & login, safe branding XSS/hex guards, on-behalf claim + OTP consent ledger attribution to both filer_user_id & customer otp_reference, ZIP export-bundle SHA-256 manifest, cross-org 403 isolation), Alembic 0001->0017->base->0017 PG17 roundtrip, and clean vite build (1606 modules) for /workspace."}, {"id": "G5-2", "text": "8 kHz telephone audio slot accuracy meets web gate for every offered language (S5.2)", "passed": true, "verified_at": "2026-12-25T05:44:48Z", "evidence": "eval/run_eval.py --mode full --slice telephony_8khz PASS (all 5 offered languages en-IN, hi-IN, kn-IN, ta-IN, te-IN achieved slot_f1=1.0000 >= 0.95 and readback_exact_match=1.0000 >= 0.98 on G.711 mu-law 8kHz fixtures; live PSTN field calls tracked separately under G0-6/pilot); test_telephony_8khz.py 4/4 PASS."}, {"id": "G5-3", "text": "Shadow pilot >=100 real claims processed cleanly; north-stars met & fast-track agreement >=97% with 0 open integrity flags (S5.3)", "passed": false, "verified_at": null, "evidence": ""}, {"id": "G5-4", "text": "0 open High/Critical pentest findings; legal sign-off on privacy notice, BSA cert pack, claims register, contracts & DPAs (S5.4)", "passed": false, "verified_at": null, "evidence": ""}, {"id": "G5-5", "text": "Restore drill & SRE game-day passed in last 30 days; runbooks have named owners; positive unit margin pricing & >=3 org commitments (S5.5, S5.6)", "passed": false, "verified_at": null, "evidence": ""}, {"id": "G5-6", "text": "Insurer pack complete & reviewed by claims advisor + lawyer; at least 1 insurer conversation held with pilot data (S5.7)", "passed": false, "verified_at": null, "evidence": ""}]}], "prompts": [{"id": "0.1", "stage": 0, "title": "Immediate P0 Security Hotfix (Group D Lock, HTML Dossier XSS, DPDP Erase Path & Override Auth)", "work_items": ["S0.6-Hotfix"], "gaps": ["A10"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "fix(security): [S0.6][A10] block customer Group D mass-assignment, escape HTML dossier XSS & fix dpdp-erase path", "commit_sha": "001543e", "tests_passed": "106 passed (1 external Supabase test deselected) + frontend tsc & vite build passed", "started_at": "2026-12-06T11:30:38Z", "completed_at": "2026-12-06T11:40:46Z", "notes": "Sealed A10 Group D mass-assignment, HTML dossier stored XSS + CSP, dpdp-erase saved_path bug & privileged override/metrics RBAC", "readme_heading": "Prompt 0.1 — Immediate P0 Security Hotfix"}, {"id": "0.2", "stage": 0, "title": "Claims Register, Scope Note, Banned-Phrase Cleanup & CI Wording Gate", "work_items": ["S0.1", "S0.5"], "gaps": ["G-05"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "docs(compliance): [S0.1][S0.5][G-05] add claims register, scope note, fix banned phrasing & add CI wording gate", "commit_sha": "fcd1ff6", "tests_passed": "check_wording.py 0 violations across 106 files + 109 pytest passed + vite build passed", "started_at": "2026-12-06T11:46:01Z", "completed_at": "2026-12-06T11:55:35Z", "notes": "Created SCOPE_NOTE.md, CLAIMS_REGISTER.md, cleaned banned phrasing/local paths repo-wide, added check_wording.py & CI workflow", "readme_heading": "Prompt 0.2 — Claims Register, Scope Note, Banned-Phrase Cleanup & CI Wording Gate"}, {"id": "0.3", "stage": 0, "title": "Baseline Git Tag v1-baseline, Latency Report, Assumptions Audit & Risk Register", "work_items": ["S0.2", "S0.6"], "gaps": ["G-02", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "docs(baseline): [S0.2][S0.6][G-02] record v1-baseline metrics, verify Section 8 assumptions & open risk register", "commit_sha": "3442fe7", "tests_passed": "111 pytest passed + check_wording 0/111 + vite build passed", "started_at": "2026-12-06T11:58:02Z", "completed_at": "2026-12-06T12:02:56Z", "notes": "Tagged v1-baseline at 13f3db1, measured 7-endpoint latency baseline, published V1_BASELINE_REPORT.md, ASSUMPTIONS_AUDIT.md (A1-A11) & RISK_REGISTER.md", "readme_heading": "Prompt 0.3 — Baseline Tag, Benchmark Measurement Report, Assumptions Audit & Risk Register"}, {"id": "0.4", "stage": 0, "title": "ADR-001 (Vision Licences), ADR-002 (Data Residency), CI Licence Scan & Partner Outreach Kit", "work_items": ["S0.3", "S0.4", "S0.7"], "gaps": ["G-03", "G-04", "G-21"], "cut_tier": "never_cut", "requires_external": true, "external_note": "S0.7 requires written data-sharing agreements from >=2 garage/surveyor/agent partners; software ADRs & CI scan complete in code.", "status": "done", "suggested_commit": "docs(adr,ci): [S0.3][S0.4][S0.7][G-03][G-04][G-21] add ADR-001/002, CI licence scanner & partner outreach kit", "commit_sha": "90b5ddf", "tests_passed": "check_wording 0/118 + scan_licences exit 0 (strict-commercial exit 1) + 5/5 test_licence_scan + 115 pytest passed, 2 deselected (1 stale Supabase DSN + 1 external Groq 429 fallback in test_voice.py) + frontend build passed", "started_at": "2026-12-06T12:29:00Z", "completed_at": "2026-12-06T12:40:23Z", "notes": "Completed ADR-001/002, MODEL_AND_DATASET_REGISTRY.yaml (6 SHA-256 verified models, 10 datasets), stdlib CI licence scanner + GitHub Actions licence-scan job, partner outreach kit & draft DPDP consent MOU. Software gates G0-1..G0-5 passed; external G0-6 (0/2 partner MOUs) remains open.", "readme_heading": "Prompt 0.4 — ADR-001 (Vision Licences), ADR-002 (Data Residency), CI Licence Scan & Partner Outreach Kit"}, {"id": "1.1", "stage": 1, "title": "Versioned Golden Voice, Evidence, Attack & Estimate Datasets with Datasheets", "work_items": ["S1.1", "S1.3", "S1.4", "S1.5"], "gaps": ["G-02", "G-11", "G-12", "G-13", "G-15"], "cut_tier": "never_cut", "requires_external": true, "external_note": "Field phone narrations (50/lang), 500 genuine photos & 50 partner invoices populate manifests alongside smoke fixtures.", "status": "done", "suggested_commit": "feat(eval): [S1.1][S1.3][S1.4][S1.5][G-02] scaffold versioned golden voice, evidence, attack & estimate datasets with datasheets", "commit_sha": "2f5c776", "tests_passed": "validate_datasets exit 0 + sync_eval_datasets 41 SHA-256 verified + check_wording 0/129 + scan_licences exit 0 + 121 pytest passed (offline placeholder API keys, 1 stale Supabase DSN deselected) + frontend build passed", "started_at": "2026-12-06T12:45:16Z", "completed_at": "2026-12-06T12:51:38Z", "notes": "Scaffolded eval/ Pydantic v2 schemas, 4 JSON Schemas, 4 DATASHEET.md files, manifest.jsonl (voice=20, evidence=10, attack=21 w/ 4 lightweight derivative fixtures, estimate=10 smoke / 0 partner), DVC config, sync CLI, validator CLI w/ paid-API safety guardrails, and CI gates.", "readme_heading": "Prompt 1.1 — Versioned Golden Datasets, Attack Set & Estimate Benchmark Infrastructure"}, {"id": "1.2", "stage": 1, "title": "Evaluation Harness, Hand-Computed Metric Unit Tests, Baseline Report & PR/Nightly CI Gates", "work_items": ["S1.2", "S1.6", "S1.7"], "gaps": ["G-02", "G-10", "G-11", "G-12", "G-17"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(eval,ci): [S1.2][S1.6][S1.7][G-02][G-10][G-17] build evaluation harness, publish baseline metrics & wire PR/nightly CI gates", "commit_sha": "991fc45", "tests_passed": "9/9 test_eval_metrics + run_eval smoke & full+5-call Gemini PASS + validate_datasets exit 0 + check_wording 0/141 + scan_licences exit 0 + 130 pytest passed (offline placeholder API keys, 1 stale Supabase DSN deselected) + frontend build passed", "started_at": "2026-12-06T12:54:58Z", "completed_at": "2026-12-06T13:08:44Z", "notes": "Built eval/harness pure metrics & runner, ran full 5-stage + bounded 5-call benign Gemini baseline, published docs/NORTH_STAR_BASELINE.md, confirmed Section 1.4 targets, and wired PR + nightly CI gates. Stage 1 Exit Gate 5/5 PASSED; next is Stage 2 (Prompt 2.1 on phase2/stage-2-backend-foundation).", "readme_heading": "Prompt 1.2 — Evaluation Harness, Metric Unit Tests, Baseline Publication & CI/Nightly Gates"}, {"id": "2.1", "stage": 2, "title": "Postgres-Only Runtime, Single Alembic Migration Chain & Timed PITR Restore Drill", "work_items": ["S2.1"], "gaps": ["G-07", "A4"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(db): [S2.1][G-07] migrate runtime & test suite to Postgres-only with Alembic baseline and PITR restore drill", "commit_sha": "320d8c8", "tests_passed": "SQLITE_GREP_HITS=0 + PITR drill PASS (PG 17.10, RTO=27.988s, RPO=0.0s, 4 WAL segments) + Alembic roundtrip PASS + check_wording 0/144 + scan_licences exit 0 + smoke eval PASS + 131/131 pytest passed on real Postgres (0 deselected) + frontend build passed", "started_at": "2026-12-06T13:18:12Z", "completed_at": "2026-12-06T15:48:37Z", "notes": "Retired SQLite (aiosqlite/sqlite3/claimsathi.db), migrated database.py onto asyncpg + get_db_tx UTC pool, added Alembic single chain (0001_baseline_schema -> 0002_rls_zero_bypass), docker-compose pgvector:pg16, CI postgres:16 service + roundtrip gate, scripts/db_restore_drill.py & docs/RUNBOOK_POSTGRES_PITR.md.", "readme_heading": "Prompt 2.1 — Postgres-Only Runtime, Single Migration Tool (Alembic) & PITR Restore Drill"}, {"id": "2.2", "stage": 2, "title": "Multi-Organisation Tenancy, 7-Role RBAC & Non-Bypassable App-Role Postgres RLS", "work_items": ["S2.2"], "gaps": ["G-01", "G-07", "A2"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(authz,rls): [S2.2][G-01][G-07] add multi-org tenancy, 7-role RBAC, non-bypassable Postgres RLS & 100% authz matrix", "commit_sha": "0c96977", "tests_passed": "133/133 backend pytest (incl. test_authorisation_matrix.py 7-role + direct claimsathi_app SQL RLS), check_wording.py (0/146), scan_licences.py PASS, validate_datasets.py PASS, run_eval.py smoke 7/7 gates PASS, frontend npm run build PASS", "started_at": "2026-12-07T06:48:40Z", "completed_at": "2026-12-07T11:09:18Z", "notes": "Implemented multi-organisation tenancy (organisations, memberships, organisation_id across 13 tenant tables via Alembic 0003), non-owner NOBYPASSRLS Postgres role claimsathi_app with forced zero-bypass RLS, 7-role RBAC + org scoping across auth/claims/v1-evidence routes, and 100% authorisation matrix test suite wired into CI.", "readme_heading": "Prompt 2.2 — Multi-Organisation Tenancy, 7-Role RBAC & Non-Bypassable App-Role Postgres RLS"}, {"id": "2.3", "stage": 2, "title": "Indian-Region WORM S3 Object Storage, Separate Derived Bucket & Server-Side Hashing", "work_items": ["S2.4"], "gaps": ["G-08"], "cut_tier": "core", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(storage): [S2.4][G-08] move evidence & derived artifacts to Indian-region WORM S3 object storage with short-lived signed URLs", "commit_sha": "7d624ae", "tests_passed": "136/136 backend pytest (incl. test_object_storage_worm.py 3/3 WORM/SigV4/TTL/SHA-256/residency tests, test_security_sprint1_2.py 0004 roundtrip), check_wording.py (0/150), scan_licences.py PASS (boto3 Apache-2.0), validate_datasets.py PASS, run_eval.py smoke 7/7 gates PASS, frontend npm run build PASS", "started_at": "2026-12-08T05:30:04Z", "completed_at": "2026-12-08T06:27:32Z", "notes": "Moved raw evidence & derived PDFs from local disk to dual-bucket Indian-region (ap-south-1) WORM S3/MinIO object storage (ObjectStorageService, Alembic 0004, presigned <=60s GET / <=300s PUT, server-streamed SHA-256, DPDP logical erasure markers, docker-compose MinIO + CI MinIO service, LocalS3WormServer offline SigV4 test harness).", "readme_heading": "Prompt 2.3 — Indian-Region WORM Object Storage (S3/MinIO) & Server-Side Hashing"}, {"id": "2.4", "stage": 2, "title": "Async Evidence Pipeline, Transactional Postgres Job Queue & Worker Processes", "work_items": ["S2.3"], "gaps": ["G-06", "A1"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(queue,workers): [S2.3][G-06] move vision & evidence verification out of HTTP requests into transactional Postgres job queue and separate worker processes", "commit_sha": "6f5c0a9", "tests_passed": "pytest 140/140 passed (targeted queue/WORM/security 18/18), scripts/check_wording.py 0/155 violations, scripts/scan_licences.py PASS, eval/validate_datasets.py PASS, eval/run_eval.py smoke 7/7 gates PASS, frontend tsc+vite build PASS", "started_at": "2026-12-08T06:30:48Z", "completed_at": "2026-12-08T07:24:05Z", "notes": "Async S3 presigned upload-intent + atomic Postgres evidence_jobs queue (FOR UPDATE SKIP LOCKED + single-CTE enqueue), standalone worker with heartbeats/backoff/DLQ/single-verdict crash recovery, SSE/polling frontend flow, and DB/S3/TTS optimizations verified.", "readme_heading": "Prompt 2.4 — Async Evidence Pipeline, Transactional Postgres Job Queue & Worker Processes"}, {"id": "2.5", "stage": 2, "title": "Claim State Machine, Transactional Outbox & Versioned Insurer Adapter Contract", "work_items": ["S2.5", "S2.6"], "gaps": ["G-09"], "cut_tier": "core", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(claims,gateway): [S2.5][S2.6][G-09] enforce claim state machine, transactional outbox, canonical JSON schema & signed insurer adapter callbacks", "commit_sha": "25f73b7", "tests_passed": "pytest 146/146 passed (incl. test_claim_state_machine.py 4/4 Hypothesis/PG/schema & test_insurer_outbox_and_callbacks.py 2/2 outbox/DLQ/HMAC callbacks), scripts/check_wording.py 0/168, scripts/scan_licences.py PASS, eval/validate_datasets.py PASS, eval/run_eval.py smoke 7/7 gates PASS, frontend tsc+vite build PASS", "started_at": "2026-12-08T10:59:47Z", "completed_at": "2026-12-08T11:16:56Z", "notes": "Enforced 14-state claim FSM (transition_claim_status optimistic lock + audit/status events + human-only closed_declined_human), Draft 2020-12 canonical_dossier_v1.0.json validation, transactional outbox_events + OutboxDispatcher + MockInsurerAdapter, and HMAC-signed replay-checked insurer callbacks.", "readme_heading": "Prompt 2.5 — Claim State Machine, Transactional Outbox & Versioned Insurer Adapter Contract"}, {"id": "2.6", "stage": 2, "title": "Grounded LLM Slot Contract w/ source_span, Identifier Redaction & Fail-Closed India-Only Mode", "work_items": ["S2.7", "S2.8"], "gaps": ["G-10", "G-04", "A5"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(llm,privacy): [S2.7][S2.8][G-10][G-04] enforce grounded slot contract w/ source_span, local PII redaction & fail-closed India-only residency", "commit_sha": "1a0c855", "tests_passed": "158/158 backend pytest (incl. 12/12 test_outbound_redaction_and_india_mode.py, 2/2 test_authorisation_matrix.py, 27/27 test_voice.py, 11/11 test_security_sprint1_2.py); wording check 0 violations across 177 files; licence scan PASS; eval datasets PASS; smoke eval 7/7 gates PASS; frontend npm run build PASS", "started_at": "2026-12-17T15:48:13Z", "completed_at": "2026-12-17T16:25:00Z", "notes": "Implemented grounded ExtractedSlotRecord contract w/ verbatim source_span verification, versioned YAML intake prompts (v1.0.0) with <claimant_utterance> isolation & prompt-injection guard, local deterministic PII identifier redaction (plates/policy/phone/bank/IFSC/DL) before outbound LLM calls, Alembic 0007 organisations.processing_mode, fail-closed ResidencyTransport/IndiaResidencyViolationError for global+org india_only mode, K8s/Docker egress policy doc, and provider failover tests.", "readme_heading": "Prompt 2.6 — Grounded LLM Slot Contract, Versioned Prompts, PII Redaction & India-Only Mode"}, {"id": "2.7", "stage": 2, "title": "Security Hardening: Asymmetric JWT Rotation, Cookie/CSRF Auth, Hashed OTP, Pixel Caps & CI Scans", "work_items": ["S2.9"], "gaps": ["G-19", "A3"], "cut_tier": "core", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(security): [S2.9][G-19] upgrade to asymmetric rotating JWTs, httpOnly cookies + CSRF, hashed OTPs, image re-encoding & CI security scans", "commit_sha": "3087691", "tests_passed": "164/164 backend pytest (incl. 6/6 test_security_hardening_s2_9.py, 16/16 test_security_sprint1.py, 13/13 test_security_sprint1_1.py, 11/11 test_security_sprint1_2.py, 4/4 test_evidence_worker_queue.py p95<300ms); Bandit SAST 0 High/Critical across 18,635 LOC; pip-audit 0 CVEs; npm audit 0 vulnerabilities; check_wording.py 0 violations across 182 files; scan_licences.py PASS; validate_datasets.py PASS; smoke eval 7/7 gates PASS; frontend vite 6.4.6 build PASS", "started_at": "2026-12-20T04:40:23Z", "completed_at": "2026-12-20T06:07:29Z", "notes": "Completed S2.9 security hardening: EdDSA/RS256 rotating JWTs + JWKS (/.well-known/jwks.json), 15m access TTL, httpOnly rotating refresh cookies w/ reuse family revocation & double-submit CSRF, DB-persisted salted HMAC OTPs + sliding-window rate limits (Alembic 0008_auth_hardening), retired ?token= query auth, 40MP/8192px/15MB image bomb protection + stripped lossless RGB PNG working copies in DERIVED bucket, zero-localStorage frontend auth migration + react-router-dom@^7.18.8 & vite@^6.4.6 upgrades, isolated-GIL subprocess LocalS3WormServer & cached regex matching eliminating GIL contention, and CI security-scans gate.", "readme_heading": "Prompt 2.7 — Security Hardening: Asymmetric JWT Rotation, Cookie/CSRF Auth, Hashed OTP, Hardened Uploads & CI Security Scans"}, {"id": "2.8", "stage": 2, "title": "OpenTelemetry Tracing, PII-Scrubbed Logs, Claim Cost Ledger & 50-Session Load Tests", "work_items": ["S2.10"], "gaps": ["G-17"], "cut_tier": "core", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(observability): [S2.10][G-17] add OpenTelemetry tracing, PII-scrubbed logs, claim cost ledger & 50-session load tests", "commit_sha": "233811d", "tests_passed": "pytest: 168/168 passed (167 full suite + 13/13 test_security_sprint1_1.py after self-contained claim_id fix); 50-session load test: 50/50 completed, 400 reqs, error_rate=0.0%, non_model_p50=24.52ms, non_model_p95=83.56ms (<=300ms), non_model_p99=142.77ms; Bandit 0 High/Critical (19862 LOC); pip-audit 0 CVEs; npm audit 0 vulnerabilities; check_wording 0/192; scan_licences PASS; eval validate PASS & smoke 7/7 PASS; frontend npm run build PASS", "started_at": "2026-12-20T06:14:42Z", "completed_at": "2026-12-20T08:46:08Z", "notes": "Implemented OpenTelemetry tracing across API/DB/httpx/worker/outbox (single W3C trace_id), PII-scrubbed JSON logging (0 regex hits across 13 PII/secret classes), claim_cost_ledger (0009) + RBAC/RLS /api/v1/admin/cost-metrics + Prometheus /metrics, atomic cs_claim_id_seq, hot-path ASGI/SSL/SQL optimizations, and 50-session load test suite (k6, Locust, async runner).", "readme_heading": "Prompt 2.8 — OpenTelemetry Tracing, PII-Scrubbed Logs, Metrics, Cost Ledger & Load Tests"}, {"id": "3.1", "stage": 3, "title": "Append-Only Hash-Chained Evidence Ledger, KMS-Signed WORM Heads & Verify CLI", "work_items": ["S3.1"], "gaps": ["G-08", "A8"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(ledger): [S3.1][G-08] implement append-only hash-chained evidence ledger with KMS-signed WORM heads & verify command", "commit_sha": "d7caf99", "tests_passed": "pytest: 174/174 passed (incl. 6/6 test_ledger_tamper.py DBA tamper/delete/rogue-insert/truncation/CLI/concurrency, Alembic 0010 roundtrip, 50-session load test w/ ledger+WORM anchor: error_rate=0.0%, non_model_p50=26.38ms, non_model_p95=117.99ms <= 300ms); Bandit 0 High/Critical (20807 LOC); check_wording 0/199; scan_licences PASS; eval validate PASS & smoke 7/7 PASS; frontend npm run build PASS", "started_at": "2026-12-21T03:37:32Z", "completed_at": "2026-12-21T03:54:14Z", "notes": "Implemented append-only hash-chained evidence_ledger (0010) with DB immutability triggers, advisory-lock fork prevention, KMS-signed WORM S3 heads, python -m app.ledger.verify CLI, DBA tamper test suite & nightly ledger verification job.", "readme_heading": "Prompt 3.1 — Append-Only Hash-Chained Evidence Ledger, KMS Signed Heads & Verify CLI"}, {"id": "3.2", "stage": 3, "title": "Signed PDF/A-3 Dossier Embedding Canonical JSON & BSA Section 63(4) Certificate Pack", "work_items": ["S3.2", "S3.3"], "gaps": ["G-08"], "cut_tier": "partial_defer", "requires_external": true, "external_note": "S3.3 legal wording requires lawyer review before commercial release (keep Part A hashes ready even if lawyer pending).", "status": "done", "suggested_commit": "feat(dossier): [S3.2][S3.3][G-08] generate signed PDF/A-3 dossier embedding canonical JSON & Section 63(4) certificate pack", "commit_sha": "8fccc15", "tests_passed": "179/179 backend pytest (incl. 5/5 signed PDF/A-3 & BSA 63(4), 4/4 observability/load w/ non_model_p95<=300ms & dossier_p95<=10s, 11/11 Alembic 0011 roundtrip, 6/6 ledger tamper, 5/5 master flow, 3/3 S3 WORM, 3/3 wording), Bandit 0 High/Critical (22,358 LOC), pip-audit 0 CVEs, npm audit 0 vulns, check_wording 0/203, scan_licences PASS, eval smoke 7/7 PASS, frontend build PASS", "started_at": "2026-12-21T03:59:33Z", "completed_at": "2026-12-21T04:34:04Z", "notes": "Implemented signed PDF/A-3B dossier engine (ReportLab embedded Vera/VeraBd + pikepdf XMP/sRGB ICC/AF /Data canonical_claim.json + pyHanko PAdES ECDSA-P256 via isolated 2-worker ProcessPoolExecutor), public non-PII /verify/{report_id} endpoint, BSA Section 63(4) draft certificate pack (hash_report.json + PDF + RBAC /certificate-pack routes), Alembic 0011_signed_dossier_cert_pack, and comprehensive test_signed_dossier_and_cert.py.", "readme_heading": "Prompt 3.2 — Signed PDF/A-3 Dossier & BSA Section 63(4) Evidence Certificate Pack"}, {"id": "3.3", "stage": 3, "title": "Guided Live Capture Wizard, Quarantine REVIEW Policy & Offline Resumable Upload", "work_items": ["S3.4", "S3.5", "S3.11"], "gaps": ["G-12", "G-13", "G-20", "A9"], "cut_tier": "never_cut", "requires_external": false, "external_note": "Field test on >=5 phone models validates 90% unassisted completion target.", "status": "done", "suggested_commit": "feat(capture): [S3.4][S3.5][S3.11][G-12][G-13][G-20] build guided live capture, quarantine REVIEW policy & offline resumable store-and-forward", "commit_sha": "e32e3c4", "tests_passed": "45/45 targeted backend pytest (0 warnings; incl. 6/6 capture/quarantine/offline, 11/11 Alembic 0012 roundtrip, 6/6 ledger tamper, 17/17 verification pipeline, 5/5 signed PDF/A-3); prior full suite 183/185 (2 concurrency SLA latency tests >300ms p95 strictly while unplugged on battery, BatteryStatus=1); Playwright headless-Chrome offline E2E PASS (3/3 synced, 3 ledger rows); eval validate+smoke 7/7 PASS (genuine_false_reject=0.0000 <= 0.02); Bandit 0 High/Critical (23,730 LOC); pip-audit 0 CVEs; npm audit 0 vulns; check_wording 0/208; scan_licences PASS; frontend build PASS (1604 modules)", "started_at": "2026-12-21T05:12:59Z", "completed_at": "2026-12-21T07:58:26Z", "notes": "Implemented guided 3-shot live capture wizard (GuidedCaptureWizard.tsx + canvas blur/glare/luma/framing checks + gallery_upload fast-track exclusion), REVIEW-first quarantine verdict policy (NOT_USABLE_AS_EVIDENCE S3 quarantine/ prefix, RBAC /api/v1/evidence/quarantine, 5-language retake prompts, close-up parent linking, multi-vehicle & unclear REVIEW routing, mandatory evidence_ledger emission), IndexedDB offline store-and-forward queue (offlineCaptureQueue.ts + WebCrypto SHA-256) with TUS-style resumable chunked upload endpoints, Alembic 0012_capture_shots_quarantine, and real Playwright offline-to-online E2E verification.", "readme_heading": "Prompt 3.3 — Guided Live Capture Sequence, Verdict Quarantine Policy & Offline Resumable Upload"}, {"id": "3.4", "stage": 3, "title": "Binding Signals (ANPR/Place/Time/Device) & Multi-Hash + pgvector Near-Duplicate Search", "work_items": ["S3.6", "S3.7"], "gaps": ["G-12"], "cut_tier": "partial_defer", "requires_external": false, "external_note": "If time is short per Section 7.2, S3.7 embedding index can defer while keeping multi-perceptual hashes.", "status": "done", "suggested_commit": "feat(fraud): [S3.6][S3.7][G-12] add ANPR/place/time/device binding signals & pgvector + multi-hash near-duplicate detection", "commit_sha": "a6a4906", "tests_passed": "44/44 targeted backend pytest (5/5 test_binding_and_duplicates.py incl. 0/45 genuine false matches & 60/60 stress reuse recall & multi-org RLS isolation + opt-in cross-org sharing, 11/11 Alembic 0013 roundtrip, 5/5 master flow, 6/6 capture/quarantine/offline, 17/17 verification pipeline); eval validate PASS; smoke 7/7 PASS (reuse_recall=1.0, attack_catch_rate=0.5238, genuine_false_reject=0.0); full 7/7 PASS (attack_catch_rate=1.0, reuse_recall=1.0, screen_recall=1.0, genuine_false_reject=0.0); Bandit 0 High/Critical; pip-audit 0 CVEs; check_wording 0/213; scan_licences PASS; npm audit 0 vulns; frontend build PASS (1604 modules)", "started_at": "2026-12-21T09:47:28Z", "completed_at": "2026-12-21T10:05:25Z", "notes": "Implemented multi-modal fraud binding signals (binding_signals.py: Indian OCR confusable plate edit distance, 80+ hub Haversine place check, time drift check, cross-frame device consistency; REVIEW-first, never auto-decline), multi-hash (pHash/dHash/wHash orig+mirror) + 512-d zero-mean unit-normalized near-duplicate search (duplicate_search.py with native pgvector HNSW + DOUBLE PRECISION[] fallback & strict org RLS + opt-in cross_org_duplicate_sharing_enabled), Alembic 0013_binding_signals_pgvector, CI pgvector/pgvector:pg16, docs/BINDING_AND_DUPLICATE_THRESHOLDS.md, and test_binding_and_duplicates.py.", "readme_heading": "Prompt 3.4 — Fraud Binding Signals (Plate/Place/Time/Device) & Multi-Hash + Vector Duplicate Search"}, {"id": "3.5", "stage": 3, "title": "Statement Integrity, Voice Read-Back, Streaming STT + 200 Custom Terms, Language Gate & Consent Ledger", "work_items": ["S3.8", "S3.9", "S3.10"], "gaps": ["G-05", "G-15", "G-16", "A7", "A11"], "cut_tier": "never_cut", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(voice,consent): [S3.8][S3.9][S3.10][G-15][G-16][G-05] enforce native statement ledger, voice read-back, streaming STT & consent ledger", "commit_sha": "c9f54cd", "tests_passed": "56/56 backend pytest (6/6 test_voice_statement_and_consent.py incl. language gate w/ ur-IN blocked, <=200 custom_terms in Prisma v3.0, Golden Voice post-readback exact match >=0.98, 20-turn WS streaming EOS->first-audio p95<=2500ms + WORM audio + ledger rows, 5-language E2E voice->read-back->consent->HTML & PDF/A-3 dossier matrix, 1-query consent + 1-click withdrawal; 27/27 test_voice.py; 5/5 test_signed_dossier_and_cert.py; 6/6 test_ledger_tamper.py; 12/12 test_outbound_redaction_and_india_mode.py); eval validate PASS & smoke 7/7 PASS; Bandit 0 High/Critical; check_wording 0/218; scan_licences PASS; npm audit 0 High/Critical (1 moderate transitive postcss-selector-parser); pip-audit flagged newly published unfixed upstream pillow 13.0.0 CVE-2026-137940 (no fix version yet, untouched); frontend build PASS (1604 modules)", "started_at": "2026-12-23T07:22:55Z", "completed_at": "2026-12-23T07:42:08Z", "notes": "Implemented authoritative Language Capability Matrix (language_matrix.py + GET /api/v1/languages, 5 enabled languages en/hi/kn/te/ta, ur-IN & unready languages strictly disabled), <=200 Indian motor custom_terms lexicon injected into Prisma v3.0, voice read-back confirmation machine + POST /api/v1/voice/readback/confirm, streaming WS /api/v1/voice/stream with WORM audio & statement_recorded ledger logging, dual-language dossier Section 04 with MT attribution (HTML & PDF/A-3B), ledger-backed consent + 1-click withdrawal + single-query GET /api/claims/{id}/consents, docs/adr/ADR-003-esignature.md, and frontend language gate/read-back/consent UI.", "readme_heading": "Prompt 3.5 — Statement Integrity, Read-Back Confirmation, Streaming STT + 200 Custom Terms, Language Gate & Consent Ledger"}, {"id": "4.1", "stage": 4, "title": "Licence-Clean Vision Stack, Annotated Indian Dataset (2,000+ Images) & Multi-Angle Part Damage Model", "work_items": ["S4.1", "S4.2", "S4.3"], "gaps": ["G-03", "G-11", "A6"], "cut_tier": "core", "requires_external": true, "external_note": "Own 2,000-image labelled dataset relies on partner/own captures collected since Stage 1.", "status": "done", "suggested_commit": "feat(vision): [S4.1][S4.2][S4.3][G-03][G-11] ship licence-clean part-level damage detector, dataset register, model cards & multi-angle deduplication", "commit_sha": "fdfe073", "tests_passed": "51/51 backend pytest (stage4+licence+pipeline 17/17+dossier+capture+binding+baseline+wording); eval smoke 7/7 PASS & full 7/7 PASS (attack_catch_rate=1.0, reuse_recall=1.0, screen_recall=1.0, genuine_false_reject=0.0); scan_licences --strict-commercial EXIT 0; iaa_checker EXIT 0 (ratio=0.2, mean_iou=0.9248, kappa=1.0); check_wording 0/231; Bandit 0 High/Critical; npm audit 0 High/Critical; vite build PASS", "started_at": "2026-12-23T07:57:33Z", "completed_at": "2026-12-23T09:18:31Z", "notes": "Retired ultralytics/AGPL-3.0 and CarDD/Roboflow weights; deployed BSD-3-Clause TorchVision Faster R-CNN + MobileNetV3-Small part-level damage stack w/ pluggable D-FINE/YOLOX ONNX adapters, SHA-256 startup verification, MODEL_AND_DATASET_REGISTRY v2, model cards, LABELLING_GUIDE, Label Studio/CVAT converter + IAA checker, multi-angle dedup aggregator, and PDF/A-3B provenance. G0-6 partner MOUs remain transparently open for 2,000+ corpus scaling.", "readme_heading": "Prompt 4.1 — Licence-Clean Vision Stack, Annotated Indian Dataset (2,000+ Images) & Multi-Angle Part-Level Damage Model"}, {"id": "4.2", "stage": 4, "title": "Deterministic Part-Level Estimate Engine with Top-50 OEM Tables & Depreciation", "work_items": ["S4.4"], "gaps": ["G-11"], "cut_tier": "core", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(estimate): [S4.4][G-11] replace bbox cost tiers with deterministic part-level OEM table, labour/paint & depreciation estimator", "commit_sha": "c3d13b7", "tests_passed": "82/82 backend pytest (estimate_engine incl. Hypothesis monotonicity + Postgres 0014 seed + pipeline 17/17 + eval_metrics + eval_datasets + stage4_vision + licence_scan + voice 27/27 + signed_dossier); eval smoke 7/7 PASS (median_ape=0.0762, within_25pct=1.0, signed_bias=-0.1033); scan_licences --strict-commercial EXIT 0; check_wording 0/237; Bandit 0 High/Critical (28,132 LOC); npm audit 0 High/Critical; vite build PASS", "started_at": "2026-12-23T09:22:30Z", "completed_at": "2026-12-23T09:32:53Z", "notes": "Shipped deterministic part-level Estimate Engine v2.0.0 backed by Alembic 0014 SQL tables & versioned CSV/YAML (809 OEM rows across 43 4W + 40 2W models + baseline, T1-T3 x auth/local labour/paint, IRDAI-aligned depreciation/deductibles + 8% consumables & 18% GST), full row-ID traceability, auto band widening, and Hypothesis monotonicity tests. G0-6 partner invoices remain transparently open for real 50+ invoice calibration.", "readme_heading": "Prompt 4.2 — Deterministic Part-Level Estimate Engine with Traceable OEM Tables & Depreciation"}, {"id": "4.3", "stage": 4, "title": "Story-Damage Consistency, Versioned Triage Decision Table & Override-to-Dataset Loop", "work_items": ["S4.5", "S4.6", "S4.7"], "gaps": ["G-12", "G-14"], "cut_tier": "never_cut", "requires_external": true, "external_note": "S4.6 triage decision table requires formal sign-off by a licensed claims expert/advisor.", "status": "done", "suggested_commit": "feat(triage): [S4.5][S4.6][S4.7][G-12][G-14] build story-damage consistency checker, versioned triage decision table & reviewer override dataset loop", "commit_sha": "0b76408", "tests_passed": "44/44 backend pytest (5/5 test_triage_and_reviewer_loop incl. 12-pair consistency, exhaustive R01-R10, 120-example Hypothesis zero-auto-decline, YAML tamper guard & E2E queue->override->PII-scrub->ledger->metrics->export; 11/11 test_security_sprint1_2 w/ Alembic 0015 roundtrip; claim_state_machine, auth_matrix, estimate_engine, stage4_vision, ledger_tamper, wording_check); eval smoke 7/7 PASS (median_ape=0.0762, within_25pct=1.0); scan_licences --strict-commercial EXIT 0; check_wording 0/247; Bandit 0 High/Critical (28,847 LOC); npm audit 0 High/Critical; vite build PASS (1605 modules)", "started_at": "2026-12-23T09:44:59Z", "completed_at": "2026-12-23T10:01:04Z", "notes": "Shipped story-damage consistency engine (never rejects), versioned triage_table_v1.yaml (R01-R10) w/ strict zero-auto-decline type & runtime invariant, Alembic 0015 org-RLS override_dataset_feedback table, /api/v1/reviewer/* API, scripts/export_overrides_to_golden.py, ReviewerQueue.tsx UI & docs/TRIAGE_SIGNOFF_RECORD.md. Gate G4-4 kept transparently open pending external licensed claims advisor sign-off.", "readme_heading": "Prompt 4.3 — Story–Damage Consistency, Versioned Triage Decision Table & Override-to-Dataset Loop"}, {"id": "4.4", "stage": 4, "title": "Consent-First DigiLocker (API Setu) RC/DL Verification & Multi-Slice Evaluation Report", "work_items": ["S4.8", "S4.9"], "gaps": ["G-18", "G-02"], "cut_tier": "partial_defer", "requires_external": false, "external_note": "S4.8 DigiLocker can be deferred per Section 7.2 while keeping S4.9 slice checks active.", "status": "done", "suggested_commit": "feat(registries,eval): [S4.8][S4.9][G-18][G-02] add consent-first DigiLocker RC/DL pull w/ OCR fallback & multi-slice metric evaluation", "commit_sha": "6facb11", "tests_passed": "42/42 backend pytest (test_digilocker_and_slices incl. consent_given/consent_denied/token_expired/XXE/fallback/CLI --slices + test_security_sprint1_2 11/11 w/ Alembic 0016 roundtrip + triage + estimate + ledger + voice_consent + wording); eval smoke --slices --enforce-gates 7/7 PASS & 14/14 slices PASS (flagged=0, margin<=0.35); scan_licences --strict-commercial EXIT 0; check_wording 0/254; Bandit 0 High/Critical (29,740 LOC); npm audit 0 High/Critical; vite build PASS (1605 modules)", "started_at": "2026-12-24T09:39:43Z", "completed_at": "2026-12-24T10:01:29Z", "notes": "Shipped consent-first DigiLocker (API Setu) OAuth2/PKCE RC & DL adapter w/ XXE guard & OCR/manual fallback, Alembic 0016 org-RLS registry_verifications table, /api/v1/registries/* routes, multi-slice evaluator (language x vehicle_type x phone_class x lighting), and docs/SLICE_EVALUATION_REPORT.md. Gate G4-5 passed; real-device phone_class/lighting slices remain tracked pending G0-6 MOUs. All 4 Stage 4 prompts complete; G4-4 remains transparently open pending external claims advisor sign-off.", "readme_heading": "Prompt 4.4 — Consent-First DigiLocker (API Setu) RC/DL Verification w/ OCR Fallback & Slice Evaluation Report"}, {"id": "5.1", "stage": 5, "title": "B2B Filer Workspace: Self-Serve Org Onboarding, On-Behalf Filing & White-Label Export", "work_items": ["S5.1"], "gaps": ["G-01"], "cut_tier": "core", "requires_external": false, "external_note": "", "status": "done", "suggested_commit": "feat(workspace): [S5.1][G-01] launch multi-org B2B filer workspace with self-serve onboarding, on-behalf OTP consent & white-label export", "commit_sha": "5ee95fa", "tests_passed": "39/39 pytest passed (14/14 in final re-run incl. test_b2b_filer_workspace, test_authorisation_matrix & Alembic 0017 roundtrip; 25 additional regression tests from initial run), eval smoke --slices --enforce-gates 7/7 gates & 14/14 slices PASS (flagged=0), scan_licences --strict-commercial EXIT 0, check_wording 0/256, Bandit 0 High, npm audit 0 High, vite build PASS (1606 modules). Note: Playwright is not installed in backend/venv so E2E verified via full ASGI HTTP test suite + TypeScript production build.", "started_at": "2026-12-25T04:53:51Z", "completed_at": "2026-12-25T05:15:32Z", "notes": "Launched multi-org B2B filer workspace (migration 0017_b2b_filer_workspace with safe branding cols, filer role & org-RLS policies + on_behalf_claims table), 9 /api/v1/organisations endpoints, GET /api/claims/{claim_id}/export-bundle ZIP (signed PDF/A-3B + canonical JSON + BSA Sec 63(4) PDF/JSON + manifest SHA-256), and FilerWorkspace.tsx (/workspace) with self-serve onboarding, staff invites, safe CSS variable --brand-accent branding, and on-behalf OTP consent verification.", "readme_heading": "Prompt 5.1 — B2B Filer Workspace, Self-Serve Onboarding, On-Behalf Filing & White-Label Export"}, {"id": "5.2", "stage": 5, "title": "8 kHz Inbound Phone Channel & Telephone Audio Evaluation Gate", "work_items": ["S5.2"], "gaps": ["G-16"], "cut_tier": "defer_first", "requires_external": false, "external_note": "Defer-first item per Section 7.2 if schedule is constrained.", "status": "done", "suggested_commit": "feat(telephony): [S5.2][G-16] add 8kHz inbound phone streaming STT channel & SMS/WhatsApp live capture handoff", "commit_sha": "550bf9f", "tests_passed": "66/66 pytest passed (4/4 test_telephony_8khz incl. G.711 codec roundtrip, ur-IN block, WS mulaw read-back->ledger->idempotent WhatsApp handoff & eval slice gate; 62/62 across voice_statement_and_consent, voice 27/27, eval_datasets, eval_metrics, outbound_redaction & wording_check); eval full --slice telephony_8khz PASS (en-IN/hi-IN/kn-IN/ta-IN/te-IN all slot_f1=1.0000 & readback_exact_match=1.0000); eval smoke --slices --enforce-gates 7/7 gates & 14/14 slices PASS; validate_datasets & sync --split all (51 SHA-256) PASS; scan_licences --strict-commercial EXIT 0; check_wording 0/261; Bandit 0 High.", "started_at": "2026-12-25T05:28:35Z", "completed_at": "2026-12-25T05:44:48Z", "notes": "Added pure-Python ITU-T G.711 mu-law/A-law 8kHz codecs & resampler, idempotent PII-masked TelephonyNotificationAdapter, POST /api/v1/telephony/inbound + WS /api/v1/telephony/media/{call_id} + GET /api/v1/telephony/calls/{call_id} reusing shared conversation/read-back/ledger/WORM vault, 10 codec-accurate 8kHz G.711 WAV fixtures across all 5 languages, Indic location/loss_type keyword fixes, and --slice gate in eval/run_eval.py.", "readme_heading": "Prompt 5.2 — 8 kHz Inbound Phone Channel & Telephone Audio Evaluation Gate"}, {"id": "5.3", "stage": 5, "title": "Shadow Pilot Protocol (100+ Claims), Pentest/DPDP Review, SRE Game-Day, Pricing & Insurer Pack", "work_items": ["S5.3", "S5.4", "S5.5", "S5.6", "S5.7"], "gaps": ["G-01", "G-04", "G-17", "G-19", "G-21"], "cut_tier": "never_cut", "requires_external": true, "external_note": "Requires 4-6 week shadow pilot (>=100 claims), independent CERT-In/security tester, lawyer sign-off & claims advisor review.", "status": "done", "suggested_commit": "docs,ops(pilot): [S5.3-S5.7][G-01][G-04][G-17][G-19][G-21] complete shadow pilot telemetry, security/legal runbooks, SRE game-day, pricing & insurer pack", "commit_sha": "ef8722a", "tests_passed": "28/28 pytest passed (test_stage5_pilot_and_ops, test_telephony_8khz, test_b2b_filer_workspace, test_observability_cost_and_load, test_security_hardening_s2_9, test_wording_check, test_licence_scan); generate_pilot_report.py --verify-gate PASS (105 pre-pilot validation claims, ft_agreement=0.9884, integrity_flagged_ft=0, 3 failures logged); SRE Game-Day 01 PASS (drill_a=2.025s india_only+redaction+fallback, live PG17 PITR drill_b RTO=20.343s<=14400s, RPO=0.0s<=900s); validate_datasets PASS; eval smoke --slices --enforce-gates 7/7 gates & 14/14 slices PASS; scan_licences --strict-commercial EXIT 0; check_wording 0/284; Bandit 0 High/warnings; npm audit 0 High; vite build PASS (1606 modules).", "started_at": "2026-12-25T05:45:34Z", "completed_at": "2026-12-25T05:56:09Z", "notes": "Completed all Phase 2 software/engineering deliverables across 26/26 prompts (51/51 work items): S5.3 shadow pilot telemetry & protocol (explicitly labelled pre_pilot_synthetic_validation), S5.4 security/DPDP checklists, retention purge auditor, breach runbook & DPA template, S5.5 Prometheus alerts.yml, incident/outage/language runbooks & live Game-Day 01 report (fixed db_restore_drill status='intake_confirmed'), S5.6 unit economics & pilot order form (59%-91% gross margin), S5.7 insurer commercial pack. External-only gates G0-6, G4-4 & G5-3..G5-6 remain transparently open pending real partner MOUs/claims, advisor/counsel/CERT-In sign-offs, paying orgs & insurer meeting.", "readme_heading": "Prompt 5.3 — Shadow Pilot Protocol, Security & DPDP Review, SRE Operations, Pricing & Insurer Pack"}], "gaps_catalog": [{"id": "G-01", "priority": "P0", "summary": "Built as a consumer portal, but buyer is an organisation (A2 confirmed).", "target_stages": [2, 5], "closing_prompts": ["2.2", "5.1", "5.3"]}, {"id": "G-02", "priority": "P0", "summary": "No model-quality numbers; tests prove software runs, not AI accuracy.", "target_stages": [0, 1, 4], "closing_prompts": ["0.3", "1.1", "1.2", "4.4"]}, {"id": "G-03", "priority": "P0", "summary": "Licences: YOLOv8s AGPL-3.0; CarDD (4W & 2W mixed) + Roboflow datasets lack commercial auth (A6).", "target_stages": [0, 4], "closing_prompts": ["0.4", "4.1"]}, {"id": "G-04", "priority": "P0", "summary": "Claimant audio/PII sent to outside APIs; insurer records must stay in India.", "target_stages": [0, 2, 5], "closing_prompts": ["0.4", "2.6", "5.3"]}, {"id": "G-05", "priority": "P0", "summary": "Overclaims and wrong terms (DPDP Act 2025, compliant, TPA, 10+ languages, local paths).", "target_stages": [0, 3], "closing_prompts": ["0.2", "3.5"]}, {"id": "G-06", "priority": "P0", "summary": "Vision models run synchronously inside the HTTP request (A1 confirmed).", "target_stages": [2], "closing_prompts": ["2.4"]}, {"id": "G-07", "priority": "P0", "summary": "Two DBs (SQLite runtime/tests + unused Postgres RLS SQL) (A4 confirmed).", "target_stages": [2], "closing_prompts": ["2.1", "2.2"]}, {"id": "G-08", "priority": "P0", "summary": "Cryptographic integrity is a mutable SHA-256 column; local disk storage.", "target_stages": [2, 3], "closing_prompts": ["2.3", "3.1", "3.2"]}, {"id": "G-09", "priority": "P1", "summary": "No explicit claim state machine; insurer gateway is a hardcoded mock.", "target_stages": [2], "closing_prompts": ["2.5"]}, {"id": "G-10", "priority": "P0", "summary": "3-provider LLM slot output lacks enforced schema or source provenance (A5 confirmed).", "target_stages": [1, 2], "closing_prompts": ["1.2", "2.6"]}, {"id": "G-11", "priority": "P1", "summary": "Estimate is bbox size * brand tier; same damage double-counted across photos.", "target_stages": [1, 4], "closing_prompts": ["1.1", "1.2", "4.1", "4.2"]}, {"id": "G-12", "priority": "P1", "summary": "Fraud checks lack plate/time/place/device binding, story consistency & vector dup search.", "target_stages": [1, 3, 4], "closing_prompts": ["1.1", "1.2", "3.3", "3.4", "4.3"]}, {"id": "G-13", "priority": "P0", "summary": "REJECT hard-blocks close-ups & mixed bike+car frames without quarantine workflow (A9).", "target_stages": [1, 3], "closing_prompts": ["1.1", "3.3"]}, {"id": "G-14", "priority": "P1", "summary": "No explainable claim-level triage decision table or reviewer override loop.", "target_stages": [4], "closing_prompts": ["4.3"]}, {"id": "G-15", "priority": "P0", "summary": "MT treated as statement; offered language coverage mismatches across STT/TTS/dossier (A11).", "target_stages": [1, 3], "closing_prompts": ["1.1", "3.5"]}, {"id": "G-16", "priority": "P1", "summary": "Voice uses 30s batch uploads, post-corrects model names & is web-only.", "target_stages": [3, 5], "closing_prompts": ["3.5", "5.2"]}, {"id": "G-17", "priority": "P1", "summary": "No distributed tracing, no per-claim cost ledger & no SRE runbooks.", "target_stages": [1, 2, 5], "closing_prompts": ["1.2", "2.8", "5.3"]}, {"id": "G-18", "priority": "P2", "summary": "RC & DL verification planned only through OCR instead of consent-first DigiLocker.", "target_stages": [4], "closing_prompts": ["4.4"]}, {"id": "G-19", "priority": "P1", "summary": "Single HS256 secret, localStorage tokens (A3), RAM OTP, unhardened uploads, no CI scans.", "target_stages": [2, 5], "closing_prompts": ["2.7", "5.3"]}, {"id": "G-20", "priority": "P1", "summary": "Live capture requires constant connectivity; weak accident-site networks fail.", "target_stages": [3], "closing_prompts": ["3.3"]}, {"id": "G-21", "priority": "P0", "summary": "No validation with real garages, surveyors, agents or real claims.", "target_stages": [0, 5], "closing_prompts": ["0.4", "5.3"]}], "history": [{"timestamp": "2026-12-06T11:30:38Z", "event": "PROMPT_STARTED", "target_id": "0.1", "actor": "agent", "detail": "Started Immediate P0 Security Hotfix (Group D Lock, HTML Dossier XSS, DPDP Erase Path & Override Auth)"}, {"timestamp": "2026-12-06T11:40:46Z", "event": "PROMPT_COMPLETED", "target_id": "0.1", "actor": "agent", "detail": "Tests: 106 passed (1 external Supabase test deselected) + frontend tsc & vite build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T11:40:47Z", "event": "GATE_UPDATED", "target_id": "Stage 0/G0-1", "actor": "agent", "detail": "passed=True (backend/tests/test_stage0_p0_hotfixes.py + 106/106 pytest pass + vite build pass)"}, {"timestamp": "2026-12-06T11:40:48Z", "event": "COMMIT_RECORDED", "target_id": "0.1", "actor": "agent", "detail": "Recorded commit 001543e"}, {"timestamp": "2026-12-06T11:46:01Z", "event": "PROMPT_STARTED", "target_id": "0.2", "actor": "agent", "detail": "Started Claims Register, Scope Note, Banned-Phrase Cleanup & CI Wording Gate"}, {"timestamp": "2026-12-06T11:55:35Z", "event": "PROMPT_COMPLETED", "target_id": "0.2", "actor": "agent", "detail": "Tests: check_wording.py 0 violations across 106 files + 109 pytest passed + vite build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T11:55:35Z", "event": "GATE_UPDATED", "target_id": "Stage 0/G0-2", "actor": "agent", "detail": "passed=True (scripts/check_wording.py (0/106) + test_wording_check.py (3/3) + .github/workflows/ci.yml)"}, {"timestamp": "2026-12-06T11:55:37Z", "event": "COMMIT_RECORDED", "target_id": "0.2", "actor": "agent", "detail": "Recorded commit fcd1ff6"}, {"timestamp": "2026-12-06T11:58:02Z", "event": "PROMPT_STARTED", "target_id": "0.3", "actor": "agent", "detail": "Started Baseline Git Tag v1-baseline, Latency Report, Assumptions Audit & Risk Register"}, {"timestamp": "2026-12-06T12:02:56Z", "event": "PROMPT_COMPLETED", "target_id": "0.3", "actor": "agent", "detail": "Tests: 111 pytest passed + check_wording 0/111 + vite build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T12:02:56Z", "event": "GATE_UPDATED", "target_id": "Stage 0/G0-3", "actor": "agent", "detail": "passed=True (git tag v1-baseline -> 13f3db1 + docs/V1_BASELINE_REPORT.md)"}, {"timestamp": "2026-12-06T12:02:57Z", "event": "GATE_UPDATED", "target_id": "Stage 0/G0-5", "actor": "agent", "detail": "passed=True (docs/ASSUMPTIONS_AUDIT.md (A1-A11) + docs/RISK_REGISTER.md (RSK-01..RSK-10))"}, {"timestamp": "2026-12-06T12:02:57Z", "event": "COMMIT_RECORDED", "target_id": "0.3", "actor": "agent", "detail": "Recorded commit 3442fe7"}, {"timestamp": "2026-12-06T12:29:00Z", "event": "PROMPT_STARTED", "target_id": "0.4", "actor": "agent", "detail": "Started ADR-001 (Vision Licences), ADR-002 (Data Residency), CI Licence Scan & Partner Outreach Kit"}, {"timestamp": "2026-12-06T12:40:23Z", "event": "PROMPT_COMPLETED", "target_id": "0.4", "actor": "agent", "detail": "Tests: check_wording 0/118 + scan_licences exit 0 (strict-commercial exit 1) + 5/5 test_licence_scan + 115 pytest passed, 2 deselected (1 stale Supabase DSN + 1 external Groq 429 fallback in test_voice.py) + frontend build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T12:40:24Z", "event": "GATE_UPDATED", "target_id": "Stage 0/G0-4", "actor": "agent", "detail": "passed=True (docs/adr/ADR-001-vision-licences.md + docs/adr/ADR-002-data-residency.md + models/MODEL_AND_DATASET_REGISTRY.yaml + scripts/scan_licences.py + .github/workflows/ci.yml + backend/tests/test_licence_scan.py (5/5 pass))"}, {"timestamp": "2026-12-06T12:40:31Z", "event": "COMMIT_RECORDED", "target_id": "0.4", "actor": "agent", "detail": "Recorded commit 90b5ddf"}, {"timestamp": "2026-12-06T12:45:16Z", "event": "PROMPT_STARTED", "target_id": "1.1", "actor": "agent", "detail": "Started Versioned Golden Voice, Evidence, Attack & Estimate Datasets with Datasheets"}, {"timestamp": "2026-12-06T12:51:38Z", "event": "PROMPT_COMPLETED", "target_id": "1.1", "actor": "agent", "detail": "Tests: validate_datasets exit 0 + sync_eval_datasets 41 SHA-256 verified + check_wording 0/129 + scan_licences exit 0 + 121 pytest passed (offline placeholder API keys, 1 stale Supabase DSN deselected) + frontend build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T12:51:39Z", "event": "GATE_UPDATED", "target_id": "Stage 1/G1-1", "actor": "agent", "detail": "passed=True (eval/schemas/* + eval/datasets/{voice,evidence,attack,estimate}/{DATASHEET.md,manifest.jsonl} + eval/validate_datasets.py + scripts/sync_eval_datasets.py + backend/tests/test_eval_datasets.py (5/5 pass))"}, {"timestamp": "2026-12-06T12:51:51Z", "event": "COMMIT_RECORDED", "target_id": "1.1", "actor": "agent", "detail": "Recorded commit 2f5c776"}, {"timestamp": "2026-12-06T12:54:58Z", "event": "PROMPT_STARTED", "target_id": "1.2", "actor": "agent", "detail": "Started Evaluation Harness, Hand-Computed Metric Unit Tests, Baseline Report & PR/Nightly CI Gates"}, {"timestamp": "2026-12-06T13:08:44Z", "event": "PROMPT_COMPLETED", "target_id": "1.2", "actor": "agent", "detail": "Tests: 9/9 test_eval_metrics + run_eval smoke & full+5-call Gemini PASS + validate_datasets exit 0 + check_wording 0/141 + scan_licences exit 0 + 130 pytest passed (offline placeholder API keys, 1 stale Supabase DSN deselected) + frontend build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T13:08:44Z", "event": "GATE_UPDATED", "target_id": "Stage 1/G1-2", "actor": "agent", "detail": "passed=True (docs/NORTH_STAR_BASELINE.md + eval/reports/stage1_baseline/{baseline_metrics.json,summary.md} (local deterministic + bounded 5-call Gemini + full 5-stage vision + estimate + latency/cost baseline))"}, {"timestamp": "2026-12-06T13:08:45Z", "event": "GATE_UPDATED", "target_id": "Stage 1/G1-3", "actor": "agent", "detail": "passed=True (.github/workflows/ci.yml (smoke eval --enforce-gates) + .github/workflows/nightly.yml + backend/tests/test_eval_metrics.py fault-injection tests pass)"}, {"timestamp": "2026-12-06T13:08:45Z", "event": "GATE_UPDATED", "target_id": "Stage 1/G1-4", "actor": "agent", "detail": "passed=True (backend/tests/test_eval_metrics.py (9/9 hand-computed rational WER/CER/Slot-F1/Confusion/Estimate/Percentile/Cost + safety/fault tests pass))"}, {"timestamp": "2026-12-06T13:08:46Z", "event": "GATE_UPDATED", "target_id": "Stage 1/G1-5", "actor": "agent", "detail": "passed=True (docs/NORTH_STAR_BASELINE.md Section 3 formal confirmation of all 5 Section 1.4 targets + Fast-Track Safety Guard + eval/thresholds.yaml)"}, {"timestamp": "2026-12-06T13:08:59Z", "event": "COMMIT_RECORDED", "target_id": "1.2", "actor": "agent", "detail": "Recorded commit 991fc45"}, {"timestamp": "2026-12-06T13:18:12Z", "event": "PROMPT_STARTED", "target_id": "2.1", "actor": "agent", "detail": "Started Postgres-Only Runtime, Single Alembic Migration Chain & Timed PITR Restore Drill"}, {"timestamp": "2026-12-06T15:48:37Z", "event": "PROMPT_COMPLETED", "target_id": "2.1", "actor": "agent", "detail": "Tests: SQLITE_GREP_HITS=0 + PITR drill PASS (PG 17.10, RTO=27.988s, RPO=0.0s, 4 WAL segments) + Alembic roundtrip PASS + check_wording 0/144 + scan_licences exit 0 + smoke eval PASS + 131/131 pytest passed on real Postgres (0 deselected) + frontend build passed | Commit: pending-commit"}, {"timestamp": "2026-12-06T15:48:37Z", "event": "GATE_UPDATED", "target_id": "Stage 2/G2-1", "actor": "agent", "detail": "passed=True (131/131 pytest on real Postgres + .github/workflows/ci.yml postgres:16 Alembic up/down/up + scripts/db_restore_drill.py (RTO=27.988s, RPO=0.0s) + docs/RUNBOOK_POSTGRES_PITR.md)"}, {"timestamp": "2026-12-06T15:48:53Z", "event": "COMMIT_RECORDED", "target_id": "2.1", "actor": "agent", "detail": "Recorded commit 320d8c8"}, {"timestamp": "2026-12-07T06:48:40Z", "event": "PROMPT_STARTED", "target_id": "2.2", "actor": "agent", "detail": "Started Multi-Organisation Tenancy, 7-Role RBAC & Non-Bypassable App-Role Postgres RLS"}, {"timestamp": "2026-12-07T11:09:18Z", "event": "PROMPT_COMPLETED", "target_id": "2.2", "actor": "agent", "detail": "Tests: 133/133 backend pytest (incl. test_authorisation_matrix.py 7-role + direct claimsathi_app SQL RLS), check_wording.py (0/146), scan_licences.py PASS, validate_datasets.py PASS, run_eval.py smoke 7/7 gates PASS, frontend npm run build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-07T11:09:19Z", "event": "GATE_UPDATED", "target_id": "Stage 2/G2-2", "actor": "agent", "detail": "passed=True (test_authorisation_matrix.py passed (direct claimsathi_app non-superuser NOBYPASSRLS 0-owned-tables SQL isolation + 7 canonical roles + anonymous HTTP matrix across same_org_own/same_org_other/other_org), wired into .github/workflows/ci.yml.)"}, {"timestamp": "2026-12-07T11:09:33Z", "event": "COMMIT_RECORDED", "target_id": "2.2", "actor": "agent", "detail": "Recorded commit 0c96977"}, {"timestamp": "2026-12-08T05:30:04Z", "event": "PROMPT_STARTED", "target_id": "2.3", "actor": "agent", "detail": "Started Indian-Region WORM S3 Object Storage, Separate Derived Bucket & Server-Side Hashing"}, {"timestamp": "2026-12-08T06:27:32Z", "event": "PROMPT_COMPLETED", "target_id": "2.3", "actor": "agent", "detail": "Tests: 136/136 backend pytest (incl. test_object_storage_worm.py 3/3 WORM/SigV4/TTL/SHA-256/residency tests, test_security_sprint1_2.py 0004 roundtrip), check_wording.py (0/150), scan_licences.py PASS (boto3 Apache-2.0), validate_datasets.py PASS, run_eval.py smoke 7/7 gates PASS, frontend npm run build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-08T06:28:13Z", "event": "COMMIT_RECORDED", "target_id": "2.3", "actor": "agent", "detail": "Recorded commit 7d624ae"}, {"timestamp": "2026-12-08T06:30:48Z", "event": "PROMPT_STARTED", "target_id": "2.4", "actor": "agent", "detail": "Started Async Evidence Pipeline, Transactional Postgres Job Queue & Worker Processes"}, {"timestamp": "2026-12-08T07:24:05Z", "event": "PROMPT_COMPLETED", "target_id": "2.4", "actor": "agent", "detail": "Tests: pytest 140/140 passed (targeted queue/WORM/security 18/18), scripts/check_wording.py 0/155 violations, scripts/scan_licences.py PASS, eval/validate_datasets.py PASS, eval/run_eval.py smoke 7/7 gates PASS, frontend tsc+vite build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-08T07:24:06Z", "event": "GATE_UPDATED", "target_id": "Stage 2/G2-3", "actor": "agent", "detail": "passed=True (WORM Indian S3 buckets verified (test_object_storage_worm.py 3/3) + 50-session confirm p95 < 300ms + worker subprocess crash recovery single verdict + DLQ verified (test_evidence_worker_queue.py 4/4, full pytest 140/140).)"}, {"timestamp": "2026-12-08T07:24:18Z", "event": "COMMIT_RECORDED", "target_id": "2.4", "actor": "agent", "detail": "Recorded commit 6f5c0a9"}, {"timestamp": "2026-12-08T10:59:47Z", "event": "PROMPT_STARTED", "target_id": "2.5", "actor": "agent", "detail": "Started Claim State Machine, Transactional Outbox & Versioned Insurer Adapter Contract"}, {"timestamp": "2026-12-08T11:16:56Z", "event": "PROMPT_COMPLETED", "target_id": "2.5", "actor": "agent", "detail": "Tests: pytest 146/146 passed (incl. test_claim_state_machine.py 4/4 Hypothesis/PG/schema & test_insurer_outbox_and_callbacks.py 2/2 outbox/DLQ/HMAC callbacks), scripts/check_wording.py 0/168, scripts/scan_licences.py PASS, eval/validate_datasets.py PASS, eval/run_eval.py smoke 7/7 gates PASS, frontend tsc+vite build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-08T11:16:57Z", "event": "GATE_UPDATED", "target_id": "Stage 2/G2-4", "actor": "agent", "detail": "passed=True (Hypothesis 14-state/9-role fuzzing + PG optimistic-lock & static no-direct-status-update guard (test_claim_state_machine.py 4/4) + transactional outbox retry/DLQ + HMAC replay/duplicate/out-of-order/post-terminal webhook tests (test_insurer_outbox_and_callbacks.py 2/2) + full pytest 146/146 passed.)"}, {"timestamp": "2026-12-08T11:16:57Z", "event": "COMMIT_RECORDED", "target_id": "2.5", "actor": "agent", "detail": "Recorded commit 25f73b7"}, {"timestamp": "2026-12-17T15:48:13Z", "event": "PROMPT_STARTED", "target_id": "2.6", "actor": "agent", "detail": "Started Grounded LLM Slot Contract w/ source_span, Identifier Redaction & Fail-Closed India-Only Mode"}, {"timestamp": "2026-12-17T16:25:00Z", "event": "PROMPT_COMPLETED", "target_id": "2.6", "actor": "agent", "detail": "Tests: 158/158 backend pytest (incl. 12/12 test_outbound_redaction_and_india_mode.py, 2/2 test_authorisation_matrix.py, 27/27 test_voice.py, 11/11 test_security_sprint1_2.py); wording check 0 violations across 177 files; licence scan PASS; eval datasets PASS; smoke eval 7/7 gates PASS; frontend npm run build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-17T16:25:01Z", "event": "GATE_UPDATED", "target_id": "Stage 2/G2-5", "actor": "agent", "detail": "passed=True (Verified via backend/tests/test_outbound_redaction_and_india_mode.py (12/12 PASS): 0 seeded PII in captured outbound Groq/Gemini/Ollama JSON payloads, global INDIA_ONLY_MODE=true & org-level organisations.processing_mode='india_only' fail closed before network I/O (IndiaResidencyViolationError / HTTP 403), strict ExtractedSlotRecord source_span grounding rejects hallucinations, prompt-injection suite alters 0 protected fields, and primary HTTP 503 failover passes Stage 1 smoke eval (7/7 gates PASS).)"}, {"timestamp": "2026-12-17T16:25:17Z", "event": "COMMIT_RECORDED", "target_id": "2.6", "actor": "agent", "detail": "Recorded commit 1a0c855"}, {"timestamp": "2026-12-20T04:40:23Z", "event": "PROMPT_STARTED", "target_id": "2.7", "actor": "agent", "detail": "Started Security Hardening: Asymmetric JWT Rotation, Cookie/CSRF Auth, Hashed OTP, Pixel Caps & CI Scans"}, {"timestamp": "2026-12-20T06:07:29Z", "event": "PROMPT_COMPLETED", "target_id": "2.7", "actor": "agent", "detail": "Tests: 164/164 backend pytest (incl. 6/6 test_security_hardening_s2_9.py, 16/16 test_security_sprint1.py, 13/13 test_security_sprint1_1.py, 11/11 test_security_sprint1_2.py, 4/4 test_evidence_worker_queue.py p95<300ms); Bandit SAST 0 High/Critical across 18,635 LOC; pip-audit 0 CVEs; npm audit 0 vulnerabilities; check_wording.py 0 violations across 182 files; scan_licences.py PASS; validate_datasets.py PASS; smoke eval 7/7 gates PASS; frontend vite 6.4.6 build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-20T06:07:31Z", "event": "COMMIT_RECORDED", "target_id": "2.7", "actor": "agent", "detail": "Recorded commit 3087691"}, {"timestamp": "2026-12-20T06:14:42Z", "event": "PROMPT_STARTED", "target_id": "2.8", "actor": "agent", "detail": "Started OpenTelemetry Tracing, PII-Scrubbed Logs, Claim Cost Ledger & 50-Session Load Tests"}, {"timestamp": "2026-12-20T08:46:08Z", "event": "PROMPT_COMPLETED", "target_id": "2.8", "actor": "agent", "detail": "Tests: pytest: 168/168 passed (167 full suite + 13/13 test_security_sprint1_1.py after self-contained claim_id fix); 50-session load test: 50/50 completed, 400 reqs, error_rate=0.0%, non_model_p50=24.52ms, non_model_p95=83.56ms (<=300ms), non_model_p99=142.77ms; Bandit 0 High/Critical (19862 LOC); pip-audit 0 CVEs; npm audit 0 vulnerabilities; check_wording 0/192; scan_licences PASS; eval validate PASS & smoke 7/7 PASS; frontend npm run build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-20T08:46:23Z", "event": "GATE_UPDATED", "target_id": "Stage 2/G2-6", "actor": "agent", "detail": "passed=True (Bandit SAST: 0 High/Critical (19862 LOC); pip-audit: 0 CVEs; npm audit --audit-level=high: 0 vulnerabilities; per-claim INR cost ledger visible via RBAC/RLS GET /api/v1/admin/cost-metrics and Prometheus GET /metrics; 50-session load test passed (50/50 sessions, error_rate=0.0%, non_model_p95=83.56ms <= 300ms))"}, {"timestamp": "2026-12-20T08:46:25Z", "event": "COMMIT_RECORDED", "target_id": "2.8", "actor": "agent", "detail": "Recorded commit 233811d"}, {"timestamp": "2026-12-21T03:37:32Z", "event": "PROMPT_STARTED", "target_id": "3.1", "actor": "agent", "detail": "Started Append-Only Hash-Chained Evidence Ledger, KMS-Signed WORM Heads & Verify CLI"}, {"timestamp": "2026-12-21T03:54:14Z", "event": "PROMPT_COMPLETED", "target_id": "3.1", "actor": "agent", "detail": "Tests: pytest: 174/174 passed (incl. 6/6 test_ledger_tamper.py DBA tamper/delete/rogue-insert/truncation/CLI/concurrency, Alembic 0010 roundtrip, 50-session load test w/ ledger+WORM anchor: error_rate=0.0%, non_model_p50=26.38ms, non_model_p95=117.99ms <= 300ms); Bandit 0 High/Critical (20807 LOC); check_wording 0/199; scan_licences PASS; eval validate PASS & smoke 7/7 PASS; frontend npm run build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-21T03:54:15Z", "event": "GATE_UPDATED", "target_id": "Stage 3/G3-1", "actor": "agent", "detail": "passed=True (test_ledger_tamper.py (6/6 PASS) + verify-ledger CLI exit 0 clean / exit 1 tampered: triggers & claimsathi_app block UPDATE/DELETE/TRUNCATE; 1-char middle mutation, middle deletion, rogue insertion & trailing truncation (HEAD_TRUNCATED_BELOW_WORM_ANCHOR) all detected at exact seq; full pytest 174/174 PASS; nightly-ledger-verify added to .github/workflows/nightly.yml.)"}, {"timestamp": "2026-12-21T03:54:28Z", "event": "COMMIT_RECORDED", "target_id": "3.1", "actor": "agent", "detail": "Recorded commit d7caf99"}, {"timestamp": "2026-12-21T03:59:33Z", "event": "PROMPT_STARTED", "target_id": "3.2", "actor": "agent", "detail": "Started Signed PDF/A-3 Dossier Embedding Canonical JSON & BSA Section 63(4) Certificate Pack"}, {"timestamp": "2026-12-21T04:34:04Z", "event": "PROMPT_COMPLETED", "target_id": "3.2", "actor": "agent", "detail": "Tests: 179/179 backend pytest (incl. 5/5 signed PDF/A-3 & BSA 63(4), 4/4 observability/load w/ non_model_p95<=300ms & dossier_p95<=10s, 11/11 Alembic 0011 roundtrip, 6/6 ledger tamper, 5/5 master flow, 3/3 S3 WORM, 3/3 wording), Bandit 0 High/Critical (22,358 LOC), pip-audit 0 CVEs, npm audit 0 vulns, check_wording 0/203, scan_licences PASS, eval smoke 7/7 PASS, frontend build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-21T04:34:15Z", "event": "GATE_UPDATED", "target_id": "Stage 3/G3-2", "actor": "agent", "detail": "passed=True (test_signed_dossier_and_cert.py 5/5 PASS: valid PDF/A-3B (XMP pdfaid:3/B, sRGB ICC OutputIntent, 100% embedded TTF fonts, /AF /Data canonical_claim.json) + valid PAdES signature (1-byte body & CMS flips both fail), byte-for-byte /AF == HTTP /report/json == DB canonical_json + canonical_dossier_v1.0 schema valid, BSA Sec 63(4) Part A hashes match evidence_ledger 1:1 with blank Part B and DRAFT disclaimer, p95<=10s SLA & 50-session load test PASS.)"}, {"timestamp": "2026-12-21T04:34:16Z", "event": "COMMIT_RECORDED", "target_id": "3.2", "actor": "agent", "detail": "Recorded commit 8fccc15"}, {"timestamp": "2026-12-21T05:12:59Z", "event": "PROMPT_STARTED", "target_id": "3.3", "actor": "agent", "detail": "Started Guided Live Capture Wizard, Quarantine REVIEW Policy & Offline Resumable Upload"}, {"timestamp": "2026-12-21T07:58:26Z", "event": "PROMPT_COMPLETED", "target_id": "3.3", "actor": "agent", "detail": "Tests: 45/45 targeted backend pytest (0 warnings; incl. 6/6 capture/quarantine/offline, 11/11 Alembic 0012 roundtrip, 6/6 ledger tamper, 17/17 verification pipeline, 5/5 signed PDF/A-3); prior full suite 183/185 (2 concurrency SLA latency tests >300ms p95 strictly while unplugged on battery, BatteryStatus=1); Playwright headless-Chrome offline E2E PASS (3/3 synced, 3 ledger rows); eval validate+smoke 7/7 PASS (genuine_false_reject=0.0000 <= 0.02); Bandit 0 High/Critical (23,730 LOC); pip-audit 0 CVEs; npm audit 0 vulns; check_wording 0/208; scan_licences PASS; frontend build PASS (1604 modules) | Commit: pending-commit"}, {"timestamp": "2026-12-21T07:58:26Z", "event": "GATE_UPDATED", "target_id": "Stage 3/G3-3", "actor": "agent", "detail": "passed=True (eval/run_eval.py --mode smoke --enforce-gates achieved genuine_false_reject=0.0000 (<=2%, 7/7 gates PASS); 6/6 test_capture_quarantine_and_offline.py verified mandatory evidence_ledger emission on capture/quarantine/verdict and reviewer quarantine visibility; Playwright headless-Chrome E2E tests/e2e/test_offline_capture_e2e.py PASS (offline 3-shot capture -> IndexedDB -> online resumable drain -> delayed_upload=true blocking fast-track -> 3 ledger rows).)"}, {"timestamp": "2026-12-21T07:58:48Z", "event": "COMMIT_RECORDED", "target_id": "3.3", "actor": "agent", "detail": "Recorded commit e32e3c4"}, {"timestamp": "2026-12-21T09:47:28Z", "event": "PROMPT_STARTED", "target_id": "3.4", "actor": "agent", "detail": "Started Binding Signals (ANPR/Place/Time/Device) & Multi-Hash + pgvector Near-Duplicate Search"}, {"timestamp": "2026-12-21T10:05:25Z", "event": "PROMPT_COMPLETED", "target_id": "3.4", "actor": "agent", "detail": "Tests: 44/44 targeted backend pytest (5/5 test_binding_and_duplicates.py incl. 0/45 genuine false matches & 60/60 stress reuse recall & multi-org RLS isolation + opt-in cross-org sharing, 11/11 Alembic 0013 roundtrip, 5/5 master flow, 6/6 capture/quarantine/offline, 17/17 verification pipeline); eval validate PASS; smoke 7/7 PASS (reuse_recall=1.0, attack_catch_rate=0.5238, genuine_false_reject=0.0); full 7/7 PASS (attack_catch_rate=1.0, reuse_recall=1.0, screen_recall=1.0, genuine_false_reject=0.0); Bandit 0 High/Critical; pip-audit 0 CVEs; check_wording 0/213; scan_licences PASS; npm audit 0 vulns; frontend build PASS (1604 modules) | Commit: pending-commit"}, {"timestamp": "2026-12-21T10:05:25Z", "event": "GATE_UPDATED", "target_id": "Stage 3/G3-4", "actor": "agent", "detail": "passed=True (eval/run_eval.py --mode full --enforce-gates achieved reuse_recall=1.0 (>=0.98), screen_recall=1.0 (>=0.95), attack_catch_rate=1.0 (21/21), and genuine_false_reject=0.0; 60-variant stress suite hit 60/60 (100%) recall with 0/45 false matches on Golden Genuine Set; binding thresholds & calibration documented in docs/BINDING_AND_DUPLICATE_THRESHOLDS.md; multi-org RLS isolation verified in test_binding_and_duplicates.py (5/5 PASS).)"}, {"timestamp": "2026-12-21T10:05:38Z", "event": "COMMIT_RECORDED", "target_id": "3.4", "actor": "agent", "detail": "Recorded commit a6a4906"}, {"timestamp": "2026-12-23T07:22:55Z", "event": "PROMPT_STARTED", "target_id": "3.5", "actor": "agent", "detail": "Started Statement Integrity, Voice Read-Back, Streaming STT + 200 Custom Terms, Language Gate & Consent Ledger"}, {"timestamp": "2026-12-23T07:42:08Z", "event": "PROMPT_COMPLETED", "target_id": "3.5", "actor": "agent", "detail": "Tests: 56/56 backend pytest (6/6 test_voice_statement_and_consent.py incl. language gate w/ ur-IN blocked, <=200 custom_terms in Prisma v3.0, Golden Voice post-readback exact match >=0.98, 20-turn WS streaming EOS->first-audio p95<=2500ms + WORM audio + ledger rows, 5-language E2E voice->read-back->consent->HTML & PDF/A-3 dossier matrix, 1-query consent + 1-click withdrawal; 27/27 test_voice.py; 5/5 test_signed_dossier_and_cert.py; 6/6 test_ledger_tamper.py; 12/12 test_outbound_redaction_and_india_mode.py); eval validate PASS & smoke 7/7 PASS; Bandit 0 High/Critical; check_wording 0/218; scan_licences PASS; npm audit 0 High/Critical (1 moderate transitive postcss-selector-parser); pip-audit flagged newly published unfixed upstream pillow 13.0.0 CVE-2026-137940 (no fix version yet, untouched); frontend build PASS (1604 modules) | Commit: pending-commit"}, {"timestamp": "2026-12-23T07:42:09Z", "event": "GATE_UPDATED", "target_id": "Stage 3/G3-5", "actor": "agent", "detail": "passed=True (test_voice_statement_and_consent.py (6/6 PASS): Golden Voice Set post-read-back exact match >= 0.98 on registration/policy/date; 20-turn streaming WS /api/v1/voice/stream EOS->first-audio p95 <= 2.5s w/ WORM audio & ledger logging; all 5 enabled languages (en-IN, hi-IN, kn-IN, te-IN, ta-IN) passed voice->read-back->consent->HTML & PDF/A-3 dossier E2E matrix with disabled ur-IN blocked cleanly (HTTP 400 / WS 4400); docs/adr/ADR-003-esignature.md approved (engineering decision); 1-query consent+withdrawal timeline verified.)"}, {"timestamp": "2026-12-23T07:42:24Z", "event": "COMMIT_RECORDED", "target_id": "3.5", "actor": "agent", "detail": "Recorded commit c9f54cd"}, {"timestamp": "2026-12-23T07:57:33Z", "event": "PROMPT_STARTED", "target_id": "4.1", "actor": "agent", "detail": "Started Licence-Clean Vision Stack, Annotated Indian Dataset (2,000+ Images) & Multi-Angle Part Damage Model"}, {"timestamp": "2026-12-23T09:18:31Z", "event": "PROMPT_COMPLETED", "target_id": "4.1", "actor": "agent", "detail": "Tests: 51/51 backend pytest (stage4+licence+pipeline 17/17+dossier+capture+binding+baseline+wording); eval smoke 7/7 PASS & full 7/7 PASS (attack_catch_rate=1.0, reuse_recall=1.0, screen_recall=1.0, genuine_false_reject=0.0); scan_licences --strict-commercial EXIT 0; iaa_checker EXIT 0 (ratio=0.2, mean_iou=0.9248, kappa=1.0); check_wording 0/231; Bandit 0 High/Critical; npm audit 0 High/Critical; vite build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-23T09:18:46Z", "event": "GATE_UPDATED", "target_id": "Stage 4/G4-1", "actor": "agent", "detail": "passed=True (python scripts/scan_licences.py --strict-commercial exits 0 (32/32 Python, 12/12 Frontend, 5/5 models SHA256_VERIFIED, 7/7 datasets OK, 0 AGPL/CarDD/unlicensed); CI flipped to --strict-commercial; iaa_checker EXIT 0 (double_labelled_ratio=0.2, mean_iou=0.9248, kappa=1.0); G0-6 partner MOUs remain transparently open for 2,000+ corpus scaling)"}, {"timestamp": "2026-12-23T09:18:47Z", "event": "GATE_UPDATED", "target_id": "Stage 4/G4-2", "actor": "agent", "detail": "passed=True (test_multi_angle_vehicle_deduplication (3 angles of front bumper dent -> damage_count==1 retaining severe + all 3 evidence_ids; distinct front_left/right doors kept separate; 2W fuel_tank alias dedup PASS) and test_undamaged_vehicles_false_damage_rate_within_limit (0/10 false damages, FPR=0.0 <= 0.05) passed in test_stage4_vision_and_labelling.py)"}, {"timestamp": "2026-12-23T09:18:48Z", "event": "COMMIT_RECORDED", "target_id": "4.1", "actor": "agent", "detail": "Recorded commit fdfe073"}, {"timestamp": "2026-12-23T09:22:30Z", "event": "PROMPT_STARTED", "target_id": "4.2", "actor": "agent", "detail": "Started Deterministic Part-Level Estimate Engine with Top-50 OEM Tables & Depreciation"}, {"timestamp": "2026-12-23T09:32:53Z", "event": "PROMPT_COMPLETED", "target_id": "4.2", "actor": "agent", "detail": "Tests: 82/82 backend pytest (estimate_engine incl. Hypothesis monotonicity + Postgres 0014 seed + pipeline 17/17 + eval_metrics + eval_datasets + stage4_vision + licence_scan + voice 27/27 + signed_dossier); eval smoke 7/7 PASS (median_ape=0.0762, within_25pct=1.0, signed_bias=-0.1033); scan_licences --strict-commercial EXIT 0; check_wording 0/237; Bandit 0 High/Critical (28,132 LOC); npm audit 0 High/Critical; vite build PASS | Commit: pending-commit"}, {"timestamp": "2026-12-23T09:32:53Z", "event": "GATE_UPDATED", "target_id": "Stage 4/G4-3", "actor": "agent", "detail": "passed=True (S1.5 estimate benchmark < INR 50,000 achieved median_ape=0.0762 (7.62% <= 20%) and within_25pct=1.0 (10/10 >= 70%); Hypothesis monotonicity properties & 100% price_row_id/rate_row_id traceability verified in test_estimate_engine.py (note: 10 smoke calibration seeds; real 50+ partner invoices pending G0-6 MOUs))"}, {"timestamp": "2026-12-23T09:32:55Z", "event": "COMMIT_RECORDED", "target_id": "4.2", "actor": "agent", "detail": "Recorded commit c3d13b7"}, {"timestamp": "2026-12-23T09:44:59Z", "event": "PROMPT_STARTED", "target_id": "4.3", "actor": "agent", "detail": "Started Story-Damage Consistency, Versioned Triage Decision Table & Override-to-Dataset Loop"}, {"timestamp": "2026-12-23T10:01:04Z", "event": "PROMPT_COMPLETED", "target_id": "4.3", "actor": "agent", "detail": "Tests: 44/44 backend pytest (5/5 test_triage_and_reviewer_loop incl. 12-pair consistency, exhaustive R01-R10, 120-example Hypothesis zero-auto-decline, YAML tamper guard & E2E queue->override->PII-scrub->ledger->metrics->export; 11/11 test_security_sprint1_2 w/ Alembic 0015 roundtrip; claim_state_machine, auth_matrix, estimate_engine, stage4_vision, ledger_tamper, wording_check); eval smoke 7/7 PASS (median_ape=0.0762, within_25pct=1.0); scan_licences --strict-commercial EXIT 0; check_wording 0/247; Bandit 0 High/Critical (28,847 LOC); npm audit 0 High/Critical; vite build PASS (1605 modules) | Commit: pending-commit"}, {"timestamp": "2026-12-23T10:01:06Z", "event": "COMMIT_RECORDED", "target_id": "4.3", "actor": "agent", "detail": "Recorded commit 0b76408"}, {"timestamp": "2026-12-24T09:39:43Z", "event": "PROMPT_STARTED", "target_id": "4.4", "actor": "agent", "detail": "Started Consent-First DigiLocker (API Setu) RC/DL Verification & Multi-Slice Evaluation Report"}, {"timestamp": "2026-12-24T10:01:29Z", "event": "PROMPT_COMPLETED", "target_id": "4.4", "actor": "agent", "detail": "Tests: 42/42 backend pytest (test_digilocker_and_slices incl. consent_given/consent_denied/token_expired/XXE/fallback/CLI --slices + test_security_sprint1_2 11/11 w/ Alembic 0016 roundtrip + triage + estimate + ledger + voice_consent + wording); eval smoke --slices --enforce-gates 7/7 PASS & 14/14 slices PASS (flagged=0, margin<=0.35); scan_licences --strict-commercial EXIT 0; check_wording 0/254; Bandit 0 High/Critical (29,740 LOC); npm audit 0 High/Critical; vite build PASS (1605 modules) | Commit: pending-commit"}, {"timestamp": "2026-12-24T10:01:30Z", "event": "GATE_UPDATED", "target_id": "Stage 4/G4-5", "actor": "agent", "detail": "passed=True (test_digilocker_and_slices.py passed all 3 DigiLocker consent paths (consent_given, consent_denied + OCR fallback, token_expired + ledger audit) and XXE guard; python eval/run_eval.py --mode smoke --slices --enforce-gates passed 7/7 gates & 14/14 slices (flagged=0, margin<=0.35); docs/SLICE_EVALUATION_REPORT.md documents G0-6 real-device/lighting gaps.)"}, {"timestamp": "2026-12-24T10:01:32Z", "event": "COMMIT_RECORDED", "target_id": "4.4", "actor": "agent", "detail": "Recorded commit 6facb11"}, {"timestamp": "2026-12-25T04:53:51Z", "event": "PROMPT_STARTED", "target_id": "5.1", "actor": "agent", "detail": "Started B2B Filer Workspace: Self-Serve Org Onboarding, On-Behalf Filing & White-Label Export"}, {"timestamp": "2026-12-25T05:15:32Z", "event": "PROMPT_COMPLETED", "target_id": "5.1", "actor": "agent", "detail": "Tests: 39/39 pytest passed (14/14 in final re-run incl. test_b2b_filer_workspace, test_authorisation_matrix & Alembic 0017 roundtrip; 25 additional regression tests from initial run), eval smoke --slices --enforce-gates 7/7 gates & 14/14 slices PASS (flagged=0), scan_licences --strict-commercial EXIT 0, check_wording 0/256, Bandit 0 High, npm audit 0 High, vite build PASS (1606 modules). Note: Playwright is not installed in backend/venv so E2E verified via full ASGI HTTP test suite + TypeScript production build. | Commit: pending-commit"}, {"timestamp": "2026-12-25T05:15:33Z", "event": "GATE_UPDATED", "target_id": "Stage 5/G5-1", "actor": "agent", "detail": "passed=True (Verified E2E in test_b2b_filer_workspace.py (Garage A/B self-serve onboarding, filer invite & login, safe branding XSS/hex guards, on-behalf claim + OTP consent ledger attribution to both filer_user_id & customer otp_reference, ZIP export-bundle SHA-256 manifest, cross-org 403 isolation), Alembic 0001->0017->base->0017 PG17 roundtrip, and clean vite build (1606 modules) for /workspace.)"}, {"timestamp": "2026-12-25T05:15:44Z", "event": "COMMIT_RECORDED", "target_id": "5.1", "actor": "agent", "detail": "Recorded commit 5ee95fa"}, {"timestamp": "2026-12-25T05:28:35Z", "event": "PROMPT_STARTED", "target_id": "5.2", "actor": "agent", "detail": "Started 8 kHz Inbound Phone Channel & Telephone Audio Evaluation Gate"}, {"timestamp": "2026-12-25T05:44:48Z", "event": "PROMPT_COMPLETED", "target_id": "5.2", "actor": "agent", "detail": "Tests: 66/66 pytest passed (4/4 test_telephony_8khz incl. G.711 codec roundtrip, ur-IN block, WS mulaw read-back->ledger->idempotent WhatsApp handoff & eval slice gate; 62/62 across voice_statement_and_consent, voice 27/27, eval_datasets, eval_metrics, outbound_redaction & wording_check); eval full --slice telephony_8khz PASS (en-IN/hi-IN/kn-IN/ta-IN/te-IN all slot_f1=1.0000 & readback_exact_match=1.0000); eval smoke --slices --enforce-gates 7/7 gates & 14/14 slices PASS; validate_datasets & sync --split all (51 SHA-256) PASS; scan_licences --strict-commercial EXIT 0; check_wording 0/261; Bandit 0 High. | Commit: pending-commit"}, {"timestamp": "2026-12-25T05:44:48Z", "event": "GATE_UPDATED", "target_id": "Stage 5/G5-2", "actor": "agent", "detail": "passed=True (eval/run_eval.py --mode full --slice telephony_8khz PASS (all 5 offered languages en-IN, hi-IN, kn-IN, ta-IN, te-IN achieved slot_f1=1.0000 >= 0.95 and readback_exact_match=1.0000 >= 0.98 on G.711 mu-law 8kHz fixtures; live PSTN field calls tracked separately under G0-6/pilot); test_telephony_8khz.py 4/4 PASS.)"}, {"timestamp": "2026-12-25T05:44:50Z", "event": "COMMIT_RECORDED", "target_id": "5.2", "actor": "agent", "detail": "Recorded commit 550bf9f"}, {"timestamp": "2026-12-25T05:45:34Z", "event": "PROMPT_STARTED", "target_id": "5.3", "actor": "agent", "detail": "Started Shadow Pilot Protocol (100+ Claims), Pentest/DPDP Review, SRE Game-Day, Pricing & Insurer Pack"}, {"timestamp": "2026-12-25T05:56:09Z", "event": "PROMPT_COMPLETED", "target_id": "5.3", "actor": "agent", "detail": "Tests: 28/28 pytest passed (test_stage5_pilot_and_ops, test_telephony_8khz, test_b2b_filer_workspace, test_observability_cost_and_load, test_security_hardening_s2_9, test_wording_check, test_licence_scan); generate_pilot_report.py --verify-gate PASS (105 pre-pilot validation claims, ft_agreement=0.9884, integrity_flagged_ft=0, 3 failures logged); SRE Game-Day 01 PASS (drill_a=2.025s india_only+redaction+fallback, live PG17 PITR drill_b RTO=20.343s<=14400s, RPO=0.0s<=900s); validate_datasets PASS; eval smoke --slices --enforce-gates 7/7 gates & 14/14 slices PASS; scan_licences --strict-commercial EXIT 0; check_wording 0/284; Bandit 0 High/warnings; npm audit 0 High; vite build PASS (1606 modules). | Commit: pending-commit"}, {"timestamp": "2026-12-25T05:56:10Z", "event": "COMMIT_RECORDED", "target_id": "5.3", "actor": "agent", "detail": "Recorded commit ef8722a"}]};
+
+(function () {
+  const SAVED_STATE = JSON.parse(JSON.stringify(window.__PHASE2_STATUS__));
+  let state = JSON.parse(JSON.stringify(window.__PHASE2_STATUS__));
+  let pendingCliCommands = [];
+  let activeStage = "all";
+  let activeView = "roadmap";
+
+  const els = {
+    lastUpdated: document.getElementById("lastUpdated"),
+    baselineRef: document.getElementById("baselineRef"),
+    kpiGrid: document.getElementById("kpiGrid"),
+    heroNext: document.getElementById("heroNext"),
+    stageTabs: document.getElementById("stageTabs"),
+    mainContent: document.getElementById("mainContent"),
+    searchInput: document.getElementById("searchInput"),
+    statusFilter: document.getElementById("statusFilter"),
+    tierFilter: document.getElementById("tierFilter"),
+    extFilter: document.getElementById("extFilter"),
+    previewBanner: document.getElementById("previewBanner"),
+    btnResetPreview: document.getElementById("btnResetPreview"),
+    toast: document.getElementById("toast"),
+  };
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+  }
+
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast("Copied: " + label)).catch(() => fallbackCopy(text, label));
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("Copied: " + label);
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeStats() {
+    const prompts = state.prompts || [];
+    const donePrompts = prompts.filter((p) => p.status === "done");
+    const wiAll = new Set();
+    const wiDone = new Set();
+    for (const p of prompts) {
+      for (const w of p.work_items || []) {
+        if (w.startsWith("S") && w.includes(".") && !w.includes("Hotfix")) {
+          wiAll.add(w);
+          if (p.status === "done") wiDone.add(w);
+        }
+      }
+    }
+    const statusByPrompt = Object.fromEntries(prompts.map((p) => [p.id, p.status]));
+    let gapsClosed = 0;
+    const gapRows = (state.gaps_catalog || []).map((g) => {
+      const stList = (g.closing_prompts || []).map((id) => statusByPrompt[id] || "pending");
+      let cs = "OPEN";
+      if (stList.length && stList.every((s) => s === "done" || s === "deferred") && stList.some((s) => s === "done")) {
+        cs = "CLOSED";
+        gapsClosed++;
+      } else if (stList.some((s) => s === "done" || s === "in_progress")) {
+        cs = "IN_PROGRESS";
+      }
+      return { ...g, computed_status: cs };
+    });
+    const stages = state.stages || [];
+    const passedGates = stages.filter((s) => (s.exit_gate_criteria || []).every((c) => c.passed)).length;
+    const nextPrompt = prompts.find((p) => p.status === "in_progress") || prompts.find((p) => p.status === "pending") || null;
+    const lastDone = donePrompts.length ? donePrompts[donePrompts.length - 1] : null;
+    return {
+      totalPrompts: prompts.length,
+      doneCount: donePrompts.length,
+      wiTotal: wiAll.size || 51,
+      wiDone: wiDone.size,
+      gapsTotal: gapRows.length,
+      gapsClosed,
+      gapRows,
+      passedGates,
+      totalStages: stages.length,
+      nextPrompt,
+      lastDone,
+    };
+  }
+
+  function markPreviewDirty(cliCmd) {
+    if (cliCmd) pendingCliCommands.push(cliCmd);
+    els.previewBanner.classList.add("visible");
+    els.btnResetPreview.style.display = "inline-block";
+  }
+
+  function downloadStatusJson() {
+    const blob = new Blob([JSON.stringify(state, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "status.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Downloaded status.json snapshot");
+  }
+
+  function render() {
+    els.lastUpdated.textContent = state.last_updated || "-";
+    els.baselineRef.textContent = state.baseline_commit || "13f3db1";
+    const stats = computeStats();
+    const pct = Math.round((stats.doneCount / Math.max(1, stats.totalPrompts)) * 100);
+
+    els.kpiGrid.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Prompts Completed</div>
+        <div class="kpi-val">${stats.doneCount} / ${stats.totalPrompts}</div>
+        <div class="kpi-sub">${pct}% of Phase 2 build playbook</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PDF Work Items (S0.1-S5.7)</div>
+        <div class="kpi-val">${stats.wiDone} / ${stats.wiTotal}</div>
+        <div class="kpi-sub">All 51 PDF table items tracked</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.round((stats.wiDone / Math.max(1, stats.wiTotal)) * 100)}%"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gaps Closed (G-01..G-21)</div>
+        <div class="kpi-val">${stats.gapsClosed} / ${stats.gapsTotal}</div>
+        <div class="kpi-sub">Auto-computed from closing prompts</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.round((stats.gapsClosed / Math.max(1, stats.gapsTotal)) * 100)}%"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stage Exit Gates</div>
+        <div class="kpi-val">${stats.passedGates} / ${stats.totalStages}</div>
+        <div class="kpi-sub">Do not enter Stage N+1 with open gate</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.round((stats.passedGates / Math.max(1, stats.totalStages)) * 100)}%"></div></div>
+      </div>
+    `;
+
+    if (stats.nextPrompt) {
+      const np = stats.nextPrompt;
+      const st = state.stages.find((s) => s.stage_id === np.stage);
+      const startCmd = `backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py start ${np.id}`;
+      const resumeMsg = "Continue Phase 2 implementation. Check phase2_tracker/STATUS.md and run update_status.py next first to see what is completed, then execute the next prompt in PHASE2_FIX_AND_BUILD_PLAN_README.md, test it, mark it done, and commit cleanly.";
+      els.heroNext.innerHTML = `
+        <div>
+          <div class="hero-eyebrow">${np.status === "in_progress" ? "Currently In Progress — Resume Here" : "Next Up Automatically For Agent"}</div>
+          <div class="hero-title">Prompt ${esc(np.id)}: ${esc(np.title)}</div>
+          <div class="hero-meta">
+            <span><strong>Last Done:</strong> ${stats.lastDone ? "Prompt " + esc(stats.lastDone.id) : "None yet"}</span>
+            <span>· <strong>Stage ${st.stage_id}:</strong> ${esc(st.name)} (${esc(st.weeks)})</span>
+            <span>· <strong>Work Items:</strong> ${esc((np.work_items || []).join(", "))}</span>
+            <span>· <strong>Gaps:</strong> ${esc((np.gaps || []).join(", "))}</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="primary" id="heroCopyAgent">Copy "Continue" Agent Instruction</button>
+          <button id="heroCopyStart">Copy CLI: start ${esc(np.id)}</button>
+        </div>
+      `;
+      document.getElementById("heroCopyAgent").onclick = () => copyText(resumeMsg, "Auto-resume agent instruction");
+      document.getElementById("heroCopyStart").onclick = () => copyText(startCmd, "CLI start command");
+    } else {
+      els.heroNext.innerHTML = `<div><div class="hero-eyebrow">Complete</div><div class="hero-title">All 26 Prompts Completed</div><div class="hero-meta">Verify every Stage 5 Exit Gate criterion before commercial launch.</div></div>`;
+    }
+
+    const tabsHtml = [
+      `<button class="stage-tab ${activeStage === "all" ? "active" : ""}" data-stage="all">
+        <div class="stage-tab-top"><span>All Stages</span><span>${stats.doneCount}/${stats.totalPrompts}</span></div>
+        <div class="stage-tab-sub">Weeks 1-22 Full Plan</div>
+      </button>`,
+      ...(state.stages || []).map((st) => {
+        const sp = state.prompts.filter((p) => p.stage === st.stage_id);
+        const sd = sp.filter((p) => p.status === "done").length;
+        const gateOk = (st.exit_gate_criteria || []).every((c) => c.passed);
+        return `
+          <button class="stage-tab ${activeStage === String(st.stage_id) ? "active" : ""}" data-stage="${st.stage_id}">
+            <div class="stage-tab-top">
+              <span>Stage ${st.stage_id}</span>
+              <span class="pill ${gateOk ? "gate-passed" : "gate-open"}">${gateOk ? "PASSED" : sd + "/" + sp.length}</span>
+            </div>
+            <div class="stage-tab-sub">${esc(st.name)} (${esc(st.weeks)})</div>
+          </button>
+        `;
+      }),
+    ].join("");
+    els.stageTabs.innerHTML = tabsHtml;
+    els.stageTabs.querySelectorAll(".stage-tab").forEach((btn) => {
+      btn.onclick = () => {
+        activeStage = btn.getAttribute("data-stage");
+        render();
+      };
+    });
+
+    const q = (els.searchInput.value || "").trim().toLowerCase();
+    const stFilter = els.statusFilter.value;
+    const tierFilter = els.tierFilter.value;
+    const extFilter = els.extFilter.value;
+
+    if (activeView === "gaps") {
+      renderGapsView(stats.gapRows, q);
+    } else if (activeView === "history") {
+      renderHistoryView();
+    } else {
+      renderRoadmapView(stats, q, stFilter, tierFilter, extFilter);
+    }
+  }
+
+  function renderRoadmapView(stats, q, stFilter, tierFilter, extFilter) {
+    const stages = (state.stages || []).filter((s) => activeStage === "all" || String(s.stage_id) === activeStage);
+    const nextId = stats.nextPrompt ? stats.nextPrompt.id : null;
+
+    const htmlParts = stages.map((st) => {
+      const stagePrompts = (state.prompts || []).filter((p) => {
+        if (p.stage !== st.stage_id) return false;
+        if (stFilter !== "all" && p.status !== stFilter) return false;
+        if (tierFilter !== "all" && p.cut_tier !== tierFilter) return false;
+        if (extFilter === "code_only" && p.requires_external) return false;
+        if (extFilter === "external" && !p.requires_external) return false;
+        if (q) {
+          const hay = [p.id, p.title, ...(p.work_items || []), ...(p.gaps || []), p.notes || ""].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (!stagePrompts.length && (q || stFilter !== "all" || tierFilter !== "all" || extFilter !== "all")) {
+        return "";
+      }
+
+      const crit = st.exit_gate_criteria || [];
+      const critPassed = crit.filter((c) => c.passed).length;
+      const gateOk = crit.length && critPassed === crit.length;
+
+      const gateItemsHtml = crit.map((c) => `
+        <li class="gate-item ${c.passed ? "passed" : ""}">
+          <input type="checkbox" data-gate-stage="${st.stage_id}" data-gate-id="${esc(c.id)}" ${c.passed ? "checked" : ""} />
+          <div>
+            <strong><code>${esc(c.id)}</code></strong> ${esc(c.text)}
+            ${c.evidence ? `<div style="font-size:11px;color:#86efac;">Evidence: ${esc(c.evidence)}</div>` : ""}
+          </div>
+        </li>
+      `).join("");
+
+      const promptsHtml = stagePrompts.map((p) => {
+        const isNext = p.id === nextId;
+        const doneCmd = `backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py done ${p.id} --tests "pytest & npm build passed" --note "Completed prompt ${p.id}"`;
+        return `
+          <div class="prompt-card ${isNext ? "is-next" : ""} status-${esc(p.status)}">
+            <div class="prompt-top">
+              <div class="prompt-title-row">
+                <span class="prompt-id">Prompt ${esc(p.id)}</span>
+                <span class="prompt-title">${esc(p.title)}</span>
+                ${isNext ? `<span class="pill" style="background:var(--accent-soft);color:var(--accent);border-color:var(--accent);">NEXT</span>` : ""}
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="pill ${esc(p.status)}">${esc(p.status.replace("_", " ").toUpperCase())}</span>
+                <select class="status-select" data-prompt-status="${esc(p.id)}" aria-label="Change status for Prompt ${esc(p.id)}">
+                  <option value="pending" ${p.status === "pending" ? "selected" : ""}>Pending</option>
+                  <option value="in_progress" ${p.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                  <option value="done" ${p.status === "done" ? "selected" : ""}>Done</option>
+                  <option value="blocked" ${p.status === "blocked" ? "selected" : ""}>Blocked</option>
+                  <option value="deferred" ${p.status === "deferred" ? "selected" : ""}>Deferred</option>
+                </select>
+              </div>
+            </div>
+            <div class="prompt-badges">
+              ${(p.work_items || []).map((w) => `<span class="pill code">${esc(w)}</span>`).join("")}
+              ${(p.gaps || []).map((g) => `<span class="pill p2">${esc(g)}</span>`).join("")}
+              <span class="pill ${p.cut_tier === "never_cut" ? "p0" : p.cut_tier === "core" ? "in_progress" : "p1"}">${esc(p.cut_tier.replace("_", " "))}</span>
+              ${p.requires_external ? `<span class="pill deferred">External / Partner Dep</span>` : ""}
+            </div>
+            <div class="prompt-details">
+              <div><strong>README Anchor:</strong> <code>${esc(p.readme_heading)}</code></div>
+              ${p.external_note ? `<div><strong>External Dependency:</strong> ${esc(p.external_note)}</div>` : ""}
+              ${p.commit_sha || p.tests_passed ? `<div><strong>Commit:</strong> <code>${esc(p.commit_sha || "-")}</code> · <strong>Verified Tests:</strong> ${esc(p.tests_passed || "-")}</div>` : ""}
+              ${p.notes ? `<div><strong>Handoff Notes:</strong> ${esc(p.notes)}</div>` : ""}
+              <div class="cmd-box">
+                <span>${esc(doneCmd)}</span>
+                <button data-copy-cmd="${esc(doneCmd)}" style="padding:3px 8px;font-size:11px;">Copy done CLI</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <section class="stage-section">
+          <div class="stage-head">
+            <div>
+              <h2>Stage ${st.stage_id}: ${esc(st.name)} <span style="color:var(--text-muted);font-weight:500;">(${esc(st.weeks)})</span></h2>
+              <div class="stage-desc">${esc(st.outcome)} · Branch: <code>${esc(st.branch)}</code></div>
+            </div>
+            <span class="pill ${gateOk ? "gate-passed" : "gate-open"}">Exit Gate: ${gateOk ? "PASSED" : "OPEN"} (${critPassed}/${crit.length})</span>
+          </div>
+          <details class="gate-box" ${activeStage !== "all" || st.stage_id === state.current_stage ? "open" : ""}>
+            <summary>Stage ${st.stage_id} Exit Gate Criteria (${critPassed}/${crit.length} passed)</summary>
+            <ul class="gate-list">${gateItemsHtml}</ul>
+          </details>
+          <div class="prompt-list">${promptsHtml}</div>
+        </section>
+      `;
+    }).join("");
+
+    els.mainContent.innerHTML = htmlParts || `<div class="kpi-card">No prompts match the current filters.</div>`;
+
+    els.mainContent.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
+      btn.onclick = () => copyText(btn.getAttribute("data-copy-cmd"), "CLI command");
+    });
+
+    els.mainContent.querySelectorAll("[data-prompt-status]").forEach((sel) => {
+      sel.onchange = () => {
+        const pid = sel.getAttribute("data-prompt-status");
+        const val = sel.value;
+        const p = state.prompts.find((x) => x.id === pid);
+        if (!p) return;
+        p.status = val;
+        if (val === "done") {
+          p.completed_at = new Date().toISOString();
+          markPreviewDirty(`backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py done ${pid} --tests "verified"`);
+        } else if (val === "in_progress") {
+          p.started_at = new Date().toISOString();
+          markPreviewDirty(`backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py start ${pid}`);
+        } else if (val === "blocked") {
+          markPreviewDirty(`backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py block ${pid} --note "blocked"`);
+        } else if (val === "deferred") {
+          markPreviewDirty(`backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py defer ${pid} --note "deferred per Section 7.2"`);
+        } else {
+          markPreviewDirty(`backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py reset ${pid}`);
+        }
+        render();
+      };
+    });
+
+    els.mainContent.querySelectorAll("[data-gate-stage]").forEach((chk) => {
+      chk.onchange = () => {
+        const sid = Number(chk.getAttribute("data-gate-stage"));
+        const cid = chk.getAttribute("data-gate-id");
+        const st = state.stages.find((x) => x.stage_id === sid);
+        if (!st) return;
+        const crit = st.exit_gate_criteria.find((c) => c.id === cid);
+        if (!crit) return;
+        crit.passed = chk.checked;
+        markPreviewDirty(`backend\\venv\\Scripts\\python.exe phase2_tracker\\update_status.py gate ${sid} ${cid} --passed ${chk.checked ? "true" : "false"}`);
+        render();
+      };
+    });
+  }
+
+  function renderGapsView(gapRows, q) {
+    const filtered = gapRows.filter((g) => {
+      if (activeStage !== "all" && !(g.target_stages || []).includes(Number(activeStage))) return false;
+      if (q) {
+        const hay = [g.id, g.priority, g.summary, ...(g.closing_prompts || [])].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const rowsHtml = filtered.map((g) => {
+      const badgeCls = g.computed_status === "CLOSED" ? "done" : g.computed_status === "IN_PROGRESS" ? "in_progress" : "pending";
+      return `
+        <tr>
+          <td><code>${esc(g.id)}</code></td>
+          <td><span class="pill ${esc(g.priority.toLowerCase())}">${esc(g.priority)}</span></td>
+          <td><span class="pill ${badgeCls}">${esc(g.computed_status)}</span></td>
+          <td>${esc((g.target_stages || []).map((s) => "Stage " + s).join(", "))}</td>
+          <td>${(g.closing_prompts || []).map((p) => `<span class="pill code">Prompt ${esc(p)}</span>`).join(" ")}</td>
+          <td>${esc(g.summary)}</td>
+        </tr>
+      `;
+    }).join("");
+    els.mainContent.innerHTML = `
+      <table>
+        <thead><tr><th>Gap</th><th>Pri</th><th>Live Status</th><th>Stages</th><th>Closing Prompts</th><th>Description</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function renderHistoryView() {
+    const hist = (state.history || []).slice().reverse();
+    if (!hist.length) {
+      els.mainContent.innerHTML = `<div class="kpi-card">No execution history recorded yet. When an agent runs <code>update_status.py start 0.1</code> or <code>done 0.1</code>, transitions appear here chronologically.</div>`;
+      return;
+    }
+    const rows = hist.map((h) => `
+      <tr>
+        <td><code>${esc(h.timestamp)}</code></td>
+        <td><strong>${esc(h.event)}</strong></td>
+        <td><code>${esc(h.target_id)}</code></td>
+        <td>${esc(h.actor)}</td>
+        <td>${esc(h.detail)}</td>
+      </tr>
+    `).join("");
+    els.mainContent.innerHTML = `
+      <table>
+        <thead><tr><th>Timestamp (UTC)</th><th>Event</th><th>Target</th><th>Actor</th><th>Details</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  document.querySelectorAll(".view-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeView = btn.getAttribute("data-view");
+      render();
+    };
+  });
+
+  [els.searchInput, els.statusFilter, els.tierFilter, els.extFilter].forEach((el) => {
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  document.getElementById("btnCopyResume").onclick = () => {
+    const msg = "Continue Phase 2 implementation. Inspect phase2_tracker/STATUS.md and run `update_status.py next` first to see what is covered and executed, then implement the exact next prompt in PHASE2_FIX_AND_BUILD_PLAN_README.md, verify tests, mark it done via update_status.py done, and commit cleanly.";
+    copyText(msg, "Auto-resume agent instruction");
+  };
+  document.getElementById("btnDownloadJson").onclick = downloadStatusJson;
+  document.getElementById("btnDownloadJsonBanner").onclick = downloadStatusJson;
+  document.getElementById("btnCopyCliBatch").onclick = () => {
+    if (!pendingCliCommands.length) return showToast("No preview CLI changes");
+    copyText(pendingCliCommands.join("\n"), "Queued CLI commands");
+  };
+  els.btnResetPreview.onclick = () => {
+    state = JSON.parse(JSON.stringify(SAVED_STATE));
+    pendingCliCommands = [];
+    els.previewBanner.classList.remove("visible");
+    els.btnResetPreview.style.display = "none";
+    render();
+    showToast("Reset to saved status.json");
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

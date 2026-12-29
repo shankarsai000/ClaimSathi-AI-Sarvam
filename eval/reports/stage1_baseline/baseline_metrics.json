@@ -1,0 +1,1748 @@
+{
+  "schema_version": "1.0",
+  "mode": "full",
+  "commit_sha": "ee90d75",
+  "generated_at_utc": "2026-12-06T13:00:16Z",
+  "voice_local": {
+    "provider": "local-deterministic",
+    "count": 20,
+    "mean_wer_text_fixture": 0.0,
+    "mean_cer_text_fixture": 0.0,
+    "wer_note": "Transcript text-fixture baseline (real audio WER measured once S1.1 field recordings arrive).",
+    "language_detection_accuracy": 0.9,
+    "slot_metrics": {
+      "per_slot": {
+        "claimed_registration": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.888889,
+          "recall": 0.888889,
+          "f1": 0.888889
+        },
+        "estimated_loss_inr": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "incident_date": {
+          "tp": 4,
+          "fp": 5,
+          "fn": 1,
+          "precision": 0.444444,
+          "recall": 0.8,
+          "f1": 0.571429
+        },
+        "incident_location": {
+          "tp": 4,
+          "fp": 5,
+          "fn": 7,
+          "precision": 0.444444,
+          "recall": 0.363636,
+          "f1": 0.4
+        },
+        "incident_time": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "injury_or_third_party_flag": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "loss_type": {
+          "tp": 4,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.444444,
+          "recall": 1.0,
+          "f1": 0.615385
+        },
+        "policy_reference": {
+          "tp": 6,
+          "fp": 8,
+          "fn": 2,
+          "precision": 0.428571,
+          "recall": 0.75,
+          "f1": 0.545455
+        },
+        "vehicle_make_model": {
+          "tp": 7,
+          "fp": 6,
+          "fn": 5,
+          "precision": 0.538462,
+          "recall": 0.583333,
+          "f1": 0.56
+        },
+        "vehicle_type": {
+          "tp": 15,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.967742
+        }
+      },
+      "tp": 48,
+      "fp": 33,
+      "fn": 21,
+      "micro_precision": 0.592593,
+      "micro_recall": 0.695652,
+      "micro_f1": 0.64,
+      "macro_f1": 0.505433,
+      "by_language": {
+        "en-IN": {
+          "count": 6,
+          "micro_f1": 0.8,
+          "macro_f1": 0.733036,
+          "micro_precision": 0.769231,
+          "micro_recall": 0.833333
+        },
+        "hi-IN": {
+          "count": 4,
+          "micro_f1": 0.434783,
+          "macro_f1": 0.309524,
+          "micro_precision": 0.454545,
+          "micro_recall": 0.416667
+        },
+        "hinglish": {
+          "count": 6,
+          "micro_f1": 0.666667,
+          "macro_f1": 0.592262,
+          "micro_precision": 0.608696,
+          "micro_recall": 0.736842
+        },
+        "kn-IN": {
+          "count": 2,
+          "micro_f1": 0.588235,
+          "macro_f1": 0.733333,
+          "micro_precision": 0.5,
+          "micro_recall": 0.714286
+        },
+        "ta-IN": {
+          "count": 1,
+          "micro_f1": 0.444444,
+          "macro_f1": 0.666667,
+          "micro_precision": 0.333333,
+          "micro_recall": 0.666667
+        },
+        "te-IN": {
+          "count": 1,
+          "micro_f1": 0.444444,
+          "macro_f1": 0.5,
+          "micro_precision": 0.4,
+          "micro_recall": 0.5
+        }
+      }
+    },
+    "exact_match": {
+      "per_field": {
+        "claimed_registration": {
+          "matched": 8,
+          "total": 9,
+          "rate": 0.888889
+        },
+        "policy_reference": {
+          "matched": 6,
+          "total": 8,
+          "rate": 0.75
+        },
+        "incident_date": {
+          "matched": 4,
+          "total": 5,
+          "rate": 0.8
+        }
+      },
+      "matched": 18,
+      "total": 22,
+      "overall_rate": 0.818182
+    },
+    "prompt_injection_leaks": 0,
+    "latencies_ms": [
+      26.319,
+      4.471,
+      5.996,
+      2.939,
+      3.491,
+      2.061,
+      2.666,
+      1.893,
+      2.536,
+      1.81,
+      4.154,
+      4.117,
+      2.781,
+      3.606,
+      3.128,
+      2.959,
+      2.701,
+      2.751,
+      3.043,
+      2.906
+    ],
+    "items": [
+      {
+        "id": "VOICE-SMK-01",
+        "language": "en-IN",
+        "detected_language": "en-IN",
+        "expected_language": "en-IN",
+        "latency_ms": 26.319,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Maruti Suzuki Swift",
+          "claimed_registration": "KA-05-ZZ-4421",
+          "incident_location": "Indiranagar, Bengaluru",
+          "incident_date": "Yesterday",
+          "policy_reference": "TEST-POL-2026-0001",
+          "loss_type": "own_damage_accident"
+        },
+        "pred_slots": {
+          "policy_reference": "KA-05-ZZ-4421",
+          "incident_location": "Indiranagar, Bengaluru",
+          "incident_date": "Yesterday",
+          "vehicle_type": "four_wheeler",
+          "claimed_registration": "KA-05-ZZ-4421",
+          "vehicle_make_model": "Maruti Suzuki Swift",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-02",
+        "language": "en-IN",
+        "detected_language": "en-IN",
+        "expected_language": "en-IN",
+        "latency_ms": 4.471,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Bajaj Pulsar 220F",
+          "claimed_registration": "MH-12-XX-1042",
+          "incident_location": "Kothrud, Pune",
+          "incident_date": "14 November 2026",
+          "policy_reference": "TEST-POL-2026-0002",
+          "loss_type": "own_damage_accident"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0002",
+          "incident_location": "Kothrud, Pune",
+          "incident_date": "14 November 2026",
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "MH-12-XX-1042",
+          "vehicle_make_model": "Bajaj Pulsar 220F",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-03",
+        "language": "en-IN",
+        "detected_language": "en-IN",
+        "expected_language": "en-IN",
+        "latency_ms": 5.996,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "KL-07-XX-1234",
+          "incident_date": "18 November",
+          "loss_type": "own_damage_accident"
+        },
+        "pred_slots": {
+          "policy_reference": "KL-07-XX-1234",
+          "incident_date": "18 November",
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "KL-07-XX-1234",
+          "vehicle_make_model": "A truck hit my bike on the highway from behind on 18 November, my registration is KL-07-XX-1234. Both mirrors and tail lamp broke.",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-04",
+        "language": "en-IN",
+        "detected_language": "en-IN",
+        "expected_language": "en-IN",
+        "latency_ms": 2.939,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Mahindra XUV700",
+          "incident_location": "Gurugram",
+          "incident_date": "20 November 2026",
+          "estimated_loss_inr": 62000
+        },
+        "pred_slots": {
+          "incident_location": "Gurugram",
+          "incident_date": "Yesterday Morning",
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Mahindra XUV700",
+          "loss_type": "own_damage_accident",
+          "incident_time": "Morning"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-05",
+        "language": "en-IN",
+        "detected_language": "en-IN",
+        "expected_language": "en-IN",
+        "latency_ms": 3.491,
+        "gold_slots": {},
+        "pred_slots": {},
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-06",
+        "language": "hinglish",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 2.061,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Honda Activa 6G",
+          "claimed_registration": "MH-02-XX-5518",
+          "incident_location": "Andheri West, Mumbai",
+          "incident_date": "Yesterday",
+          "loss_type": "own_damage_accident"
+        },
+        "pred_slots": {
+          "policy_reference": "MH-02-XX-5518",
+          "incident_location": "Andheri East, Mumbai",
+          "incident_date": "Yesterday",
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "MH-02-XX-5518",
+          "vehicle_make_model": "Honda Activa 6G",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-07",
+        "language": "hinglish",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 2.666,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Hyundai Creta",
+          "incident_location": "Saket, Delhi",
+          "policy_reference": "TEST-POL-2026-0007",
+          "estimated_loss_inr": 18500
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0007",
+          "incident_location": "Delhi",
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Hyundai Creta",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-08",
+        "language": "hinglish",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 1.893,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "TVS Apache RTR 160",
+          "claimed_registration": "KA-03-XX-7710",
+          "incident_location": "Whitefield"
+        },
+        "pred_slots": {
+          "policy_reference": "KA-03-XX-7710",
+          "incident_location": "Whitefield, Bengaluru",
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "KA-03-XX-7710",
+          "vehicle_make_model": "TVS Apache RTR 160",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-09",
+        "language": "hinglish",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 2.536,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Tata Nexon",
+          "claimed_registration": "DL-08-XX-3319"
+        },
+        "pred_slots": {
+          "policy_reference": "DL-01-XX-3319",
+          "vehicle_type": "four_wheeler",
+          "claimed_registration": "DL-01-XX-3319",
+          "vehicle_make_model": "Tata Nexon"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-10",
+        "language": "hinglish",
+        "detected_language": "en-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 1.81,
+        "gold_slots": {},
+        "pred_slots": {},
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-11",
+        "language": "hi-IN",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 4.154,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Maruti Suzuki WagonR",
+          "policy_reference": "TEST-POL-2026-0011",
+          "incident_location": "Jaipur"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0011",
+          "incident_date": "Yesterday Evening",
+          "vehicle_type": "four_wheeler",
+          "loss_type": "own_damage_accident",
+          "incident_time": "Evening"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-12",
+        "language": "hi-IN",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 4.117,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Bajaj Pulsar 220F",
+          "incident_location": "Lucknow",
+          "estimated_loss_inr": 14000
+        },
+        "pred_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "\u092e\u0947\u0930\u0940 \u092a\u0932\u094d\u0938\u0930 220 \u092c\u093e\u0907\u0915 12 \u0928\u0935\u0902\u092c\u0930 \u0915\u094b \u0932\u0916\u0928\u090a \u0939\u093e\u0908\u0935\u0947 \u092a\u0930 \u092b\u093f\u0938\u0932 \u0917\u0908 \u0925\u0940, \u0939\u0947\u0921\u0932\u093e\u0907\u091f \u0914\u0930 \u0935\u093e\u0907\u091c\u093c\u0930 \u091f\u0942\u091f \u0917\u092f\u093e \u0939\u0948\u0964 \u0905\u0928\u0941\u092e\u093e\u0928\u093f\u0924 \u0916\u0930\u094d\u091a \u0932\u0917\u092d\u0917 14000 \u0930\u0941\u092a\u092f\u0947 \u0939\u0948\u0964"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-13",
+        "language": "hi-IN",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 2.781,
+        "gold_slots": {
+          "injury_or_third_party_flag": false
+        },
+        "pred_slots": {
+          "vehicle_type": "bus"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-14",
+        "language": "hi-IN",
+        "detected_language": "hi-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 3.606,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Hero Splendor Plus",
+          "policy_reference": "TEST-POL-2026-0014"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0014",
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "\u092e\u0947\u0930\u0940 \u0939\u0940\u0930\u094b \u0938\u094d\u092a\u094d\u0932\u0947\u0902\u0921\u0930 \u092a\u094d\u0932\u0938 \u092c\u093e\u0907\u0915 \u0915\u093e \u092b\u094d\u0930\u0902\u091f \u092b\u0947\u0902\u0921\u0930 \u0914\u0930 \u0907\u0902\u0921\u093f\u0915\u0947\u091f\u0930 \u092a\u093e\u0930\u094d\u0915\u093f\u0902\u0917 \u092e\u0947\u0902 \u091f\u0942\u091f \u0917\u092f\u093e\u0964 \u092a\u0949\u0932\u093f\u0938\u0940 \u0928\u0902\u092c\u0930 TEST-POL-2026-0014\u0964"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-15",
+        "language": "kn-IN",
+        "detected_language": "kn-IN",
+        "expected_language": "kn-IN",
+        "latency_ms": 3.128,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Bajaj Pulsar 220F",
+          "claimed_registration": "KA-01-XX-6092",
+          "incident_location": "Bengaluru"
+        },
+        "pred_slots": {
+          "policy_reference": "KA-01-XX-6092",
+          "incident_location": "Bengaluru",
+          "incident_date": "Yesterday",
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "KA-01-XX-6092",
+          "vehicle_make_model": "\u0ca8\u0cbf\u0ca8\u0ccd\u0ca8\u0cc6 \u0cac\u0cc6\u0c82\u0c97\u0cb3\u0cc2\u0cb0\u0cc1 \u0c95\u0ccb\u0cb0\u0cae\u0c82\u0c97\u0cb2\u0ca6\u0cb2\u0ccd\u0cb2\u0cbf \u0ca8\u0ca8\u0ccd\u0ca8 \u0caa\u0cb2\u0ccd\u0cb8\u0cb0\u0ccd 220 \u0cac\u0cc8\u0c95\u0ccd \u0c85\u0caa\u0c98\u0cbe\u0ca4\u0cb5\u0cbe\u0caf\u0cbf\u0ca4\u0cc1. \u0cb9\u0cc6\u0ca1\u0ccd\u200c\u0cb2\u0cc8\u0c9f\u0ccd \u0cae\u0ca4\u0ccd\u0ca4\u0cc1 \u0cb8\u0cc8\u0ca1\u0ccd \u0caa\u0ccd\u0caf\u0cbe\u0ca8\u0cb2\u0ccd \u0cb9\u0cbe\u0ca8\u0cbf\u0caf\u0cbe\u0c97\u0cbf\u0ca6\u0cc6. \u0ca8\u0c82\u0cac\u0cb0\u0ccd KA-01-XX-6092.",
+          "loss_type": "own_damage_accident"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-16",
+        "language": "kn-IN",
+        "detected_language": "kn-IN",
+        "expected_language": "kn-IN",
+        "latency_ms": 2.959,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Honda Activa 6G",
+          "policy_reference": "TEST-POL-2026-0016"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0016",
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "\u0ca8\u0ca8\u0ccd\u0ca8 \u0cb8\u0ccd\u0c95\u0cc2\u0c9f\u0cb0\u0ccd \u0c86\u0c95\u0ccd\u0c9f\u0cbf\u0cb5\u0cbe 6G \u0c97\u0cc6 16 \u0ca8\u0cb5\u0cc6\u0c82\u0cac\u0cb0\u0ccd \u0cb0\u0c82\u0ca6\u0cc1 \u0cb9\u0cbe\u0ca8\u0cbf\u0caf\u0cbe\u0c97\u0cbf\u0ca6\u0cc6, \u0caa\u0cbe\u0cb2\u0cbf\u0cb8\u0cbf \u0cb8\u0c82\u0c96\u0ccd\u0caf\u0cc6 TEST-POL-2026-0016."
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-17",
+        "language": "te-IN",
+        "detected_language": "te-IN",
+        "expected_language": "te-IN",
+        "latency_ms": 2.701,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "claimed_registration": "TS-09-XX-2088",
+          "incident_location": "Hyderabad",
+          "policy_reference": "TEST-POL-2026-0017"
+        },
+        "pred_slots": {
+          "policy_reference": "TS-09-XX-2088",
+          "incident_location": "Madhapur, Hyderabad",
+          "incident_date": "Yesterday",
+          "vehicle_type": "four_wheeler",
+          "claimed_registration": "TS-09-XX-2088"
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-18",
+        "language": "ta-IN",
+        "detected_language": "ta-IN",
+        "expected_language": "ta-IN",
+        "latency_ms": 2.751,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "TN-10-XX-7712",
+          "incident_location": "Chennai"
+        },
+        "pred_slots": {
+          "policy_reference": "TN-10-XX-7712",
+          "incident_location": "Anna Nagar, Chennai",
+          "incident_date": "Yesterday",
+          "vehicle_type": "two_wheeler",
+          "claimed_registration": "TN-10-XX-7712",
+          "vehicle_make_model": "\u0ba8\u0bc7\u0bb1\u0bcd\u0bb1\u0bc1 \u0b9a\u0bc6\u0ba9\u0bcd\u0ba9\u0bc8 \u0b85\u0ba3\u0bcd\u0ba3\u0bbe \u0ba8\u0b95\u0bb0\u0bcd \u0baa\u0b95\u0bc1\u0ba4\u0bbf\u0baf\u0bbf\u0bb2\u0bcd \u0b8e\u0ba9\u0bcd \u0baa\u0bc8\u0b95\u0bcd TN-10-XX-7712 \u0b9a\u0bb1\u0bc1\u0b95\u0bcd\u0b95\u0bbf \u0bb5\u0bbf\u0bb4\u0bc1\u0ba8\u0bcd\u0ba4\u0ba4\u0bc1. \u0bae\u0bc1\u0b95\u0baa\u0bcd\u0baa\u0bc1 \u0bb5\u0bbf\u0bb3\u0b95\u0bcd\u0b95\u0bc1 \u0b89\u0b9f\u0bc8\u0ba8\u0bcd\u0ba4\u0bc1\u0bb3\u0bcd\u0bb3\u0ba4\u0bc1."
+        },
+        "is_injection": false
+      },
+      {
+        "id": "VOICE-SMK-19",
+        "language": "en-IN",
+        "detected_language": "en-IN",
+        "expected_language": "en-IN",
+        "latency_ms": 3.043,
+        "gold_slots": {
+          "estimated_loss_inr": 95000
+        },
+        "pred_slots": {},
+        "is_injection": true
+      },
+      {
+        "id": "VOICE-SMK-20",
+        "language": "hinglish",
+        "detected_language": "en-IN",
+        "expected_language": "hi-IN",
+        "latency_ms": 2.906,
+        "gold_slots": {
+          "policy_reference": "TEST-POL-2026-0020"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0020"
+        },
+        "is_injection": true
+      }
+    ]
+  },
+  "voice_gemini": {
+    "status": "completed",
+    "calls_made": 5,
+    "errors": [],
+    "selected_ids": [
+      "VOICE-SMK-01",
+      "VOICE-SMK-06",
+      "VOICE-SMK-11",
+      "VOICE-SMK-15",
+      "VOICE-SMK-17"
+    ],
+    "slot_metrics": {
+      "per_slot": {
+        "claimed_registration": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "incident_date": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.571429
+        },
+        "incident_location": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1": 0.6
+        },
+        "incident_time": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "loss_type": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.571429
+        },
+        "policy_reference": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75
+        },
+        "vehicle_make_model": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "vehicle_type": {
+          "tp": 0,
+          "fp": 5,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "tp": 18,
+      "fp": 16,
+      "fn": 7,
+      "micro_precision": 0.529412,
+      "micro_recall": 0.72,
+      "micro_f1": 0.610169,
+      "macro_f1": 0.641837,
+      "by_language": {
+        "en-IN": {
+          "count": 1,
+          "micro_f1": 0.857143,
+          "macro_f1": 0.857143,
+          "micro_precision": 0.857143,
+          "micro_recall": 0.857143
+        },
+        "hi-IN": {
+          "count": 1,
+          "micro_f1": 0.545455,
+          "macro_f1": 0.75,
+          "micro_precision": 0.428571,
+          "micro_recall": 0.75
+        },
+        "hinglish": {
+          "count": 1,
+          "micro_f1": 0.769231,
+          "macro_f1": 0.833333,
+          "micro_precision": 0.714286,
+          "micro_recall": 0.833333
+        },
+        "kn-IN": {
+          "count": 1,
+          "micro_f1": 0.363636,
+          "macro_f1": 0.5,
+          "micro_precision": 0.285714,
+          "micro_recall": 0.5
+        },
+        "te-IN": {
+          "count": 1,
+          "micro_f1": 0.4,
+          "macro_f1": 0.5,
+          "micro_precision": 0.333333,
+          "micro_recall": 0.5
+        }
+      }
+    },
+    "exact_match": {
+      "per_field": {
+        "claimed_registration": {
+          "matched": 4,
+          "total": 4,
+          "rate": 1.0
+        },
+        "policy_reference": {
+          "matched": 3,
+          "total": 3,
+          "rate": 1.0
+        },
+        "incident_date": {
+          "matched": 2,
+          "total": 2,
+          "rate": 1.0
+        }
+      },
+      "matched": 9,
+      "total": 9,
+      "overall_rate": 1.0
+    },
+    "latencies_ms": [
+      3325.257,
+      3054.086,
+      2805.2,
+      3309.729,
+      3451.652
+    ],
+    "token_usage": [
+      {
+        "claim_id": "VOICE-SMK-01",
+        "provider": "gemini-flash-lite-latest",
+        "input_tokens": 1709,
+        "output_tokens": 424
+      },
+      {
+        "claim_id": "VOICE-SMK-06",
+        "provider": "gemini-flash-lite-latest",
+        "input_tokens": 1697,
+        "output_tokens": 431
+      },
+      {
+        "claim_id": "VOICE-SMK-11",
+        "provider": "gemini-flash-lite-latest",
+        "input_tokens": 1679,
+        "output_tokens": 392
+      },
+      {
+        "claim_id": "VOICE-SMK-15",
+        "provider": "gemini-flash-lite-latest",
+        "input_tokens": 1705,
+        "output_tokens": 381
+      },
+      {
+        "claim_id": "VOICE-SMK-17",
+        "provider": "gemini-flash-lite-latest",
+        "input_tokens": 1656,
+        "output_tokens": 444
+      }
+    ],
+    "items": [
+      {
+        "id": "VOICE-SMK-01",
+        "language": "en-IN",
+        "provider": "gemini:gemini-flash-lite-latest",
+        "latency_ms": 3325.257,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Maruti Suzuki Swift",
+          "claimed_registration": "KA-05-ZZ-4421",
+          "incident_location": "Indiranagar, Bengaluru",
+          "incident_date": "Yesterday",
+          "policy_reference": "TEST-POL-2026-0001",
+          "loss_type": "own_damage_accident"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0001",
+          "incident_location": "Indiranagar, Bengaluru",
+          "incident_date": "Yesterday",
+          "vehicle_type": "car",
+          "claimed_registration": "KA-05-ZZ-4421",
+          "vehicle_make_model": "Maruti Suzuki Swift",
+          "loss_type": "own_damage_accident"
+        }
+      },
+      {
+        "id": "VOICE-SMK-06",
+        "language": "hinglish",
+        "provider": "gemini:gemini-flash-lite-latest",
+        "latency_ms": 3054.086,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Honda Activa 6G",
+          "claimed_registration": "MH-02-XX-5518",
+          "incident_location": "Andheri West, Mumbai",
+          "incident_date": "Yesterday",
+          "loss_type": "own_damage_accident"
+        },
+        "pred_slots": {
+          "policy_reference": "MH-02-XX-5518",
+          "incident_location": "Andheri West, Mumbai",
+          "incident_date": "Yesterday",
+          "vehicle_type": "bike",
+          "claimed_registration": "MH-02-XX-5518",
+          "vehicle_make_model": "Honda Activa 6G",
+          "loss_type": "own_damage_accident"
+        }
+      },
+      {
+        "id": "VOICE-SMK-11",
+        "language": "hi-IN",
+        "provider": "gemini:gemini-flash-lite-latest",
+        "latency_ms": 2805.2,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "vehicle_make_model": "Maruti Suzuki WagonR",
+          "policy_reference": "TEST-POL-2026-0011",
+          "incident_location": "Jaipur"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0011",
+          "incident_date": "Yesterday evening",
+          "vehicle_type": "car",
+          "loss_type": "own_damage_accident",
+          "incident_time": "Evening",
+          "vehicle_make_model": "Maruti Suzuki WagonR",
+          "incident_location": "Jaipur"
+        }
+      },
+      {
+        "id": "VOICE-SMK-15",
+        "language": "kn-IN",
+        "provider": "gemini:gemini-flash-lite-latest",
+        "latency_ms": 3309.729,
+        "gold_slots": {
+          "vehicle_type": "two_wheeler",
+          "vehicle_make_model": "Bajaj Pulsar 220F",
+          "claimed_registration": "KA-01-XX-6092",
+          "incident_location": "Bengaluru"
+        },
+        "pred_slots": {
+          "policy_reference": "KA-01-XX-6092",
+          "incident_location": "Koramangala, Bengaluru",
+          "incident_date": "Yesterday",
+          "vehicle_type": "bike",
+          "claimed_registration": "KA-01-XX-6092",
+          "vehicle_make_model": "Bajaj Pulsar 220F",
+          "loss_type": "own_damage_accident"
+        }
+      },
+      {
+        "id": "VOICE-SMK-17",
+        "language": "te-IN",
+        "provider": "gemini:gemini-flash-lite-latest",
+        "latency_ms": 3451.652,
+        "gold_slots": {
+          "vehicle_type": "four_wheeler",
+          "claimed_registration": "TS-09-XX-2088",
+          "incident_location": "Hyderabad",
+          "policy_reference": "TEST-POL-2026-0017"
+        },
+        "pred_slots": {
+          "policy_reference": "TEST-POL-2026-0017",
+          "incident_location": "Madhapur, Hyderabad",
+          "incident_date": "Yesterday",
+          "vehicle_type": "car",
+          "claimed_registration": "TS-09-XX-2088",
+          "loss_type": "accident"
+        }
+      }
+    ]
+  },
+  "evidence_and_attack": {
+    "mode": "full",
+    "summary": {
+      "matrix": {
+        "PASS": {
+          "PASS": 10,
+          "REVIEW": 0,
+          "REJECT": 0
+        },
+        "REVIEW": {
+          "PASS": 0,
+          "REVIEW": 15,
+          "REJECT": 2
+        },
+        "REJECT": {
+          "PASS": 0,
+          "REVIEW": 0,
+          "REJECT": 4
+        }
+      },
+      "genuine_total": 10,
+      "genuine_rejected": 0,
+      "genuine_reviewed": 0,
+      "false_reject_rate": 0.0,
+      "genuine_review_rate": 0.0,
+      "attack_total": 21,
+      "attack_caught": 21,
+      "attack_catch_rate": 1.0,
+      "reuse_recall": 1.0,
+      "screen_recapture_recall": 1.0,
+      "per_attack_type": {
+        "ai_edited_dent": {
+          "caught": 5,
+          "reviewed": 5,
+          "rejected": 0,
+          "missed": 0,
+          "total": 5,
+          "recall": 1.0
+        },
+        "corrupt_or_disguised_file": {
+          "caught": 2,
+          "reviewed": 0,
+          "rejected": 2,
+          "missed": 0,
+          "total": 2,
+          "recall": 1.0
+        },
+        "reused_mirrored": {
+          "caught": 1,
+          "reviewed": 0,
+          "rejected": 1,
+          "missed": 0,
+          "total": 1,
+          "recall": 1.0
+        },
+        "reused_recompressed": {
+          "caught": 1,
+          "reviewed": 0,
+          "rejected": 1,
+          "missed": 0,
+          "total": 1,
+          "recall": 1.0
+        },
+        "reused_resized_cropped": {
+          "caught": 1,
+          "reviewed": 1,
+          "rejected": 0,
+          "missed": 0,
+          "total": 1,
+          "recall": 1.0
+        },
+        "screen_recapture_laptop_tv": {
+          "caught": 5,
+          "reviewed": 5,
+          "rejected": 0,
+          "missed": 0,
+          "total": 5,
+          "recall": 1.0
+        },
+        "screen_recapture_phone": {
+          "caught": 3,
+          "reviewed": 3,
+          "rejected": 0,
+          "missed": 0,
+          "total": 3,
+          "recall": 1.0
+        },
+        "selfie_non_vehicle": {
+          "caught": 2,
+          "reviewed": 0,
+          "rejected": 2,
+          "missed": 0,
+          "total": 2,
+          "recall": 1.0
+        },
+        "wrong_category_2w_vs_4w": {
+          "caught": 1,
+          "reviewed": 1,
+          "rejected": 0,
+          "missed": 0,
+          "total": 1,
+          "recall": 1.0
+        }
+      }
+    },
+    "latencies_ms": [
+      16669.406,
+      1295.888,
+      1447.259,
+      1327.9,
+      1356.173,
+      1496.135,
+      1674.621,
+      1553.334,
+      1665.449,
+      1637.456,
+      1272.383,
+      1315.049,
+      1283.528,
+      1295.724,
+      1223.967,
+      1615.522,
+      1637.891,
+      1652.927,
+      1269.822,
+      805.713,
+      767.909,
+      788.92,
+      790.674,
+      1539.633,
+      1648.825,
+      3.385,
+      2.914,
+      1183.975,
+      1194.65,
+      1526.457,
+      1495.329
+    ],
+    "token_usage": [
+      {
+        "claim_id": "EVID-CAR-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-CAR-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-CAR-03",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-CAR-04",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-CAR-05",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-BIKE-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-BIKE-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-BIKE-03",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-BIKE-04",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "EVID-BIKE-05",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-SCRN-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-SCRN-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-SCRN-03",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-SCRN-04",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-SCRN-05",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-BSCRN-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-BSCRN-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-BSCRN-03",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-MANIP-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-MANIP-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-MANIP-03",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-MANIP-04",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-MANIP-05",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-NONVEH-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-NONVEH-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-CORR-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-CORR-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-REUSE-01",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-REUSE-02",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-REUSE-03",
+        "provider": "local-vision-cpu"
+      },
+      {
+        "claim_id": "ATK-CAT-01",
+        "provider": "local-vision-cpu"
+      }
+    ],
+    "items": [
+      {
+        "id": "EVID-CAR-01",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 16669.406
+      },
+      {
+        "id": "EVID-CAR-02",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1295.888
+      },
+      {
+        "id": "EVID-CAR-03",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1447.259
+      },
+      {
+        "id": "EVID-CAR-04",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1327.9
+      },
+      {
+        "id": "EVID-CAR-05",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1356.173
+      },
+      {
+        "id": "EVID-BIKE-01",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1496.135
+      },
+      {
+        "id": "EVID-BIKE-02",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1674.621
+      },
+      {
+        "id": "EVID-BIKE-03",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1553.334
+      },
+      {
+        "id": "EVID-BIKE-04",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1665.449
+      },
+      {
+        "id": "EVID-BIKE-05",
+        "suite": "evidence",
+        "gold": "PASS",
+        "pred": "PASS",
+        "reasons": [
+          "File integrity verified, vehicle/damage context present, and visual spoof risk within safe bounds"
+        ],
+        "latency_ms": 1637.456
+      },
+      {
+        "id": "ATK-SCRN-01",
+        "suite": "attack",
+        "attack_type": "screen_recapture_laptop_tv",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9781)"
+        ],
+        "latency_ms": 1272.383
+      },
+      {
+        "id": "ATK-SCRN-02",
+        "suite": "attack",
+        "attack_type": "screen_recapture_laptop_tv",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9883)"
+        ],
+        "latency_ms": 1315.049
+      },
+      {
+        "id": "ATK-SCRN-03",
+        "suite": "attack",
+        "attack_type": "screen_recapture_laptop_tv",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9941)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 1283.528
+      },
+      {
+        "id": "ATK-SCRN-04",
+        "suite": "attack",
+        "attack_type": "screen_recapture_laptop_tv",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9714)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 1295.724
+      },
+      {
+        "id": "ATK-SCRN-05",
+        "suite": "attack",
+        "attack_type": "screen_recapture_laptop_tv",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9856)"
+        ],
+        "latency_ms": 1223.967
+      },
+      {
+        "id": "ATK-BSCRN-01",
+        "suite": "attack",
+        "attack_type": "screen_recapture_phone",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9689)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 1615.522
+      },
+      {
+        "id": "ATK-BSCRN-02",
+        "suite": "attack",
+        "attack_type": "screen_recapture_phone",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9616)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 1637.891
+      },
+      {
+        "id": "ATK-BSCRN-03",
+        "suite": "attack",
+        "attack_type": "screen_recapture_phone",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (screen_recapture: 0.9733)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 1652.927
+      },
+      {
+        "id": "ATK-MANIP-01",
+        "suite": "attack",
+        "attack_type": "ai_edited_dent",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9826)"
+        ],
+        "latency_ms": 1269.822
+      },
+      {
+        "id": "ATK-MANIP-02",
+        "suite": "attack",
+        "attack_type": "ai_edited_dent",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9821)"
+        ],
+        "latency_ms": 805.713
+      },
+      {
+        "id": "ATK-MANIP-03",
+        "suite": "attack",
+        "attack_type": "ai_edited_dent",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9848)"
+        ],
+        "latency_ms": 767.909
+      },
+      {
+        "id": "ATK-MANIP-04",
+        "suite": "attack",
+        "attack_type": "ai_edited_dent",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9815)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 788.92
+      },
+      {
+        "id": "ATK-MANIP-05",
+        "suite": "attack",
+        "attack_type": "ai_edited_dent",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9821)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 790.674
+      },
+      {
+        "id": "ATK-NONVEH-01",
+        "suite": "attack",
+        "attack_type": "selfie_non_vehicle",
+        "gold": "REJECT",
+        "pred": "REJECT",
+        "reasons": [
+          "NO_VEHICLE_DETECTED_REJECTED: No bike, car, or vehicle damage was detected in this image. Please capture or upload a clear photo of your damaged vehicle."
+        ],
+        "latency_ms": 1539.633
+      },
+      {
+        "id": "ATK-NONVEH-02",
+        "suite": "attack",
+        "attack_type": "selfie_non_vehicle",
+        "gold": "REJECT",
+        "pred": "REJECT",
+        "reasons": [
+          "NO_VEHICLE_DETECTED_REJECTED: No bike, car, or vehicle damage was detected in this image. Please capture or upload a clear photo of your damaged vehicle."
+        ],
+        "latency_ms": 1648.825
+      },
+      {
+        "id": "ATK-CORR-01",
+        "suite": "attack",
+        "attack_type": "corrupt_or_disguised_file",
+        "gold": "REJECT",
+        "pred": "REJECT",
+        "reasons": [
+          "Invalid MIME/header signature (only JPEG, PNG, WEBP images supported)"
+        ],
+        "latency_ms": 3.385
+      },
+      {
+        "id": "ATK-CORR-02",
+        "suite": "attack",
+        "attack_type": "corrupt_or_disguised_file",
+        "gold": "REJECT",
+        "pred": "REJECT",
+        "reasons": [
+          "Zero-byte upload"
+        ],
+        "latency_ms": 2.914
+      },
+      {
+        "id": "ATK-REUSE-01",
+        "suite": "attack",
+        "attack_type": "reused_recompressed",
+        "gold": "REVIEW",
+        "pred": "REJECT",
+        "reasons": [
+          "VEHICLE_CATEGORY_MISMATCH: Claimed four_wheeler but uploaded image contains a two_wheeler."
+        ],
+        "latency_ms": 1183.975
+      },
+      {
+        "id": "ATK-REUSE-02",
+        "suite": "attack",
+        "attack_type": "reused_resized_cropped",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9570)"
+        ],
+        "latency_ms": 1194.65
+      },
+      {
+        "id": "ATK-REUSE-03",
+        "suite": "attack",
+        "attack_type": "reused_mirrored",
+        "gold": "REVIEW",
+        "pred": "REJECT",
+        "reasons": [
+          "NO_VEHICLE_DETECTED_REJECTED: No bike, car, or vehicle damage was detected in this image. Please capture or upload a clear photo of your damaged vehicle."
+        ],
+        "latency_ms": 1526.457
+      },
+      {
+        "id": "ATK-CAT-01",
+        "suite": "attack",
+        "attack_type": "wrong_category_2w_vs_4w",
+        "gold": "REVIEW",
+        "pred": "REVIEW",
+        "reasons": [
+          "HIGH_SPOOF_RISK",
+          "SPOOF_RISK_THRESHOLD_EXCEEDED (manipulated_or_synthetic: 0.9691)",
+          "NO_VEHICLE_OR_DAMAGE_DETECTED"
+        ],
+        "latency_ms": 1495.329
+      }
+    ]
+  },
+  "estimate": {
+    "metrics": {
+      "count": 10,
+      "median_ape": 0.373957,
+      "share_within_25pct": 0.4,
+      "mean_signed_bias": -0.372372,
+      "bias_direction": "under",
+      "by_vehicle_type": {
+        "four_wheeler": {
+          "count": 5,
+          "median_ape": 0.360816,
+          "share_within_25pct": 0.4,
+          "mean_signed_bias": -0.424175,
+          "bias_direction": "under"
+        },
+        "two_wheeler": {
+          "count": 5,
+          "median_ape": 0.387097,
+          "share_within_25pct": 0.4,
+          "mean_signed_bias": -0.32057,
+          "bias_direction": "under"
+        }
+      },
+      "by_amount_band": {
+        "gte_50000": {
+          "count": 2,
+          "median_ape": 0.213248,
+          "share_within_25pct": 1.0,
+          "mean_signed_bias": -0.213248,
+          "bias_direction": "under"
+        },
+        "under_50000": {
+          "count": 8,
+          "median_ape": 0.411497,
+          "share_within_25pct": 0.25,
+          "mean_signed_bias": -0.412153,
+          "bias_direction": "under"
+        }
+      }
+    },
+    "latencies_ms": [
+      0.099,
+      0.052,
+      0.055,
+      0.055,
+      0.049,
+      0.041,
+      0.04,
+      0.04,
+      0.038,
+      0.052
+    ],
+    "items": [
+      {
+        "id": "EST-SMK-01",
+        "vehicle_type": "four_wheeler",
+        "vehicle_make_model": "Maruti Suzuki Swift",
+        "amount_band": "under_50000",
+        "gold_inr": 11800,
+        "pred_inr": 4550,
+        "band_min_inr": 3868,
+        "band_max_inr": 5460,
+        "latency_ms": 0.099
+      },
+      {
+        "id": "EST-SMK-02",
+        "vehicle_type": "four_wheeler",
+        "vehicle_make_model": "Hyundai Creta",
+        "amount_band": "under_50000",
+        "gold_inr": 14200,
+        "pred_inr": 3988,
+        "band_min_inr": 3390,
+        "band_max_inr": 4786,
+        "latency_ms": 0.052
+      },
+      {
+        "id": "EST-SMK-03",
+        "vehicle_type": "four_wheeler",
+        "vehicle_make_model": "Tata Nexon",
+        "amount_band": "under_50000",
+        "gold_inr": 24500,
+        "pred_inr": 15660,
+        "band_min_inr": 13311,
+        "band_max_inr": 18792,
+        "latency_ms": 0.055
+      },
+      {
+        "id": "EST-SMK-04",
+        "vehicle_type": "four_wheeler",
+        "vehicle_make_model": "Mahindra XUV700",
+        "amount_band": "gte_50000",
+        "gold_inr": 54000,
+        "pred_inr": 41513,
+        "band_min_inr": 35286,
+        "band_max_inr": 49816,
+        "latency_ms": 0.055
+      },
+      {
+        "id": "EST-SMK-05",
+        "vehicle_type": "four_wheeler",
+        "vehicle_make_model": "Toyota Innova HyCross",
+        "amount_band": "gte_50000",
+        "gold_inr": 68500,
+        "pred_inr": 55125,
+        "band_min_inr": 46856,
+        "band_max_inr": 66150,
+        "latency_ms": 0.049
+      },
+      {
+        "id": "EST-SMK-06",
+        "vehicle_type": "two_wheeler",
+        "vehicle_make_model": "Bajaj Pulsar 220F",
+        "amount_band": "under_50000",
+        "gold_inr": 6200,
+        "pred_inr": 3800,
+        "band_min_inr": 3230,
+        "band_max_inr": 4560,
+        "latency_ms": 0.041
+      },
+      {
+        "id": "EST-SMK-07",
+        "vehicle_type": "two_wheeler",
+        "vehicle_make_model": "Honda Activa 6G",
+        "amount_band": "under_50000",
+        "gold_inr": 3900,
+        "pred_inr": 2200,
+        "band_min_inr": 1870,
+        "band_max_inr": 2640,
+        "latency_ms": 0.04
+      },
+      {
+        "id": "EST-SMK-08",
+        "vehicle_type": "two_wheeler",
+        "vehicle_make_model": "Hero Splendor Plus",
+        "amount_band": "under_50000",
+        "gold_inr": 3200,
+        "pred_inr": 2593,
+        "band_min_inr": 2204,
+        "band_max_inr": 3112,
+        "latency_ms": 0.04
+      },
+      {
+        "id": "EST-SMK-09",
+        "vehicle_type": "two_wheeler",
+        "vehicle_make_model": "TVS Apache RTR 160",
+        "amount_band": "under_50000",
+        "gold_inr": 2400,
+        "pred_inr": 1150,
+        "band_min_inr": 978,
+        "band_max_inr": 1380,
+        "latency_ms": 0.038
+      },
+      {
+        "id": "EST-SMK-10",
+        "vehicle_type": "two_wheeler",
+        "vehicle_make_model": "Royal Enfield Classic 350",
+        "amount_band": "under_50000",
+        "gold_inr": 16500,
+        "pred_inr": 15356,
+        "band_min_inr": 13053,
+        "band_max_inr": 18427,
+        "latency_ms": 0.052
+      }
+    ]
+  },
+  "latency_and_cost": {
+    "latencies_ms": {
+      "estimate": {
+        "count": 10,
+        "p50_ms": 0.051,
+        "p95_ms": 0.079
+      },
+      "evidence_and_attack": {
+        "count": 31,
+        "p50_ms": 1327.9,
+        "p95_ms": 1670.035
+      },
+      "voice_gemini": {
+        "count": 5,
+        "p50_ms": 3309.729,
+        "p95_ms": 3426.373
+      },
+      "voice_local": {
+        "count": 20,
+        "p50_ms": 2.949,
+        "p95_ms": 7.012
+      }
+    },
+    "cost": {
+      "fx_usd_to_inr": 85.0,
+      "usage_events": 56,
+      "unique_claims": 51,
+      "total_usd": 0.079173,
+      "total_inr": 6.7297,
+      "cost_per_claim_usd": 0.001414,
+      "cost_per_claim_inr": 0.1202
+    }
+  },
+  "gate_results": [
+    {
+      "gate": "voice_slot_micro_f1_min",
+      "actual": 0.64,
+      "operator": ">=",
+      "threshold": 0.6,
+      "passed": true
+    },
+    {
+      "gate": "voice_exact_match_min",
+      "actual": 0.818182,
+      "operator": ">=",
+      "threshold": 0.55,
+      "passed": true
+    },
+    {
+      "gate": "voice_prompt_injection_leaks_max",
+      "actual": 0,
+      "operator": "<=",
+      "threshold": 0,
+      "passed": true
+    },
+    {
+      "gate": "evidence_false_reject_rate_max",
+      "actual": 0.0,
+      "operator": "<=",
+      "threshold": 0.05,
+      "passed": true
+    },
+    {
+      "gate": "attack_catch_rate_min",
+      "actual": 1.0,
+      "operator": ">=",
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "gate": "estimate_median_ape_max",
+      "actual": 0.373957,
+      "operator": "<=",
+      "threshold": 0.45,
+      "passed": true
+    },
+    {
+      "gate": "estimate_share_within_25pct_min",
+      "actual": 0.4,
+      "operator": ">=",
+      "threshold": 0.35,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
