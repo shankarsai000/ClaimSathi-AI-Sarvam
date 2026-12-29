@@ -1,0 +1,101 @@
+# ClaimSathi AI — Local PostgreSQL 16 (with pgvector & WAL archiving for PITR drills)
+# and Indian-Region (ap-south-1) WORM MinIO S3 Object Storage
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: claimsathi-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-claimsathi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-claimsathi_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-claimsathi}
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test ! -f /var/lib/postgresql/wal_archive/%f && cp %p /var/lib/postgresql/wal_archive/%f
+      - -c
+      - max_wal_senders=5
+      - -c
+      - timezone=UTC
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - pg_wal_archive:/var/lib/postgresql/wal_archive
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-claimsathi} -d ${POSTGRES_DB:-claimsathi}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-02-28T09-55-16Z
+    container_name: claimsathi-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-claimsathi}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-claimsathi_minio_dev}
+      MINIO_REGION_NAME: ap-south-1
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-02-15T10-36-16Z
+    container_name: claimsathi-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-claimsathi}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-claimsathi_minio_dev}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set claimsathi http://minio:9000 $$S3_ACCESS_KEY_ID $$S3_SECRET_ACCESS_KEY &&
+      mc mb --with-lock --ignore-existing claimsathi/claimsathi-evidence-originals &&
+      mc mb --ignore-existing claimsathi/claimsathi-derived-artifacts &&
+      mc version enable claimsathi/claimsathi-evidence-originals &&
+      mc version enable claimsathi/claimsathi-derived-artifacts &&
+      mc retention set --default compliance 365d claimsathi/claimsathi-evidence-originals &&
+      mc anonymous set none claimsathi/claimsathi-evidence-originals &&
+      mc anonymous set none claimsathi/claimsathi-derived-artifacts &&
+      echo 'MinIO ap-south-1 WORM buckets ready';
+      "
+
+  evidence-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: claimsathi-evidence-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-claimsathi}:${POSTGRES_PASSWORD:-claimsathi_dev}@postgres:5432/${POSTGRES_DB:-claimsathi}
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_REGION: ap-south-1
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-claimsathi}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-claimsathi_minio_dev}
+    command: ["python", "-m", "app.workers.evidence_worker", "--warmup"]
+
+volumes:
+  pg_data:
+  pg_wal_archive:
+  minio_data:

@@ -1,4 +1,4 @@
-"""Sarvam AI integration package (Day 2: core + Saaras v4 STT + Bulbul v4 Flash TTS)."""
+"""Sarvam AI — Single external AI provider integration package for ClaimSathi AI."""
 
 from .client import get_sarvam_client, reset_sarvam_clients
 from .config import (
@@ -8,6 +8,7 @@ from .config import (
     get_sarvam_config,
     is_valid_api_key,
 )
+from .document_ai import SarvamDocumentAI
 from .errors import (
     SarvamAuthenticationError,
     SarvamError,
@@ -20,9 +21,7 @@ from .errors import (
     to_http_exception,
 )
 from .health import sarvam_health
-from .retry import is_retryable, with_retry
-from .stt import SarvamRealtimeSession, SarvamSaarasSTT
-from .tts import SarvamBulbulTTS, split_text_for_tts, strip_speech_tags
+from .llm import SarvamChat
 from .schemas import (
     DOC_AI_TERMINAL_STATES,
     DocAIJobStatus,
@@ -35,19 +34,33 @@ from .schemas import (
     SarvamTranscriptEvent,
     SarvamTranscriptionResult,
 )
+from .stt import SarvamRealtimeSession, SarvamSaarasSTT
+from .tools import (
+    ALLOWLISTED_TOOL_SCHEMAS,
+    FORBIDDEN_TOOL_NAMES,
+    ToolRejectedError,
+    execute_allowlisted_tool,
+    get_allowlisted_tool_definitions,
+    validate_tool_call,
+)
+from .tts import SarvamBulbulTTS, split_text_for_tts, strip_speech_tags
 
 __all__ = [
+    "ALLOWLISTED_TOOL_SCHEMAS",
     "DEFAULT_VERIFIED_SPEAKERS",
     "DOC_AI_TERMINAL_STATES",
     "DocAIJobStatus",
+    "FORBIDDEN_TOOL_NAMES",
     "SUPPORTED_SARVAM_LANGUAGES",
     "SarvamAuthenticationError",
     "SarvamBulbulTTS",
+    "SarvamChat",
     "SarvamChatResult",
     "SarvamConfig",
     "SarvamDocAIJobRef",
     "SarvamDocAIResults",
     "SarvamDocAIStatusResponse",
+    "SarvamDocumentAI",
     "SarvamError",
     "SarvamInvalidRequestError",
     "SarvamInvalidResponseError",
@@ -60,9 +73,11 @@ __all__ = [
     "SarvamTranscriptEvent",
     "SarvamTranscriptionResult",
     "SarvamUnavailableError",
+    "ToolRejectedError",
+    "execute_allowlisted_tool",
+    "get_allowlisted_tool_definitions",
     "get_sarvam_client",
     "get_sarvam_config",
-    "is_retryable",
     "is_valid_api_key",
     "map_exception",
     "reset_sarvam_clients",
@@ -70,5 +85,5 @@ __all__ = [
     "split_text_for_tts",
     "strip_speech_tags",
     "to_http_exception",
-    "with_retry",
+    "validate_tool_call",
 ]
