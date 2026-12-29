@@ -178,6 +178,21 @@ RUN_SARVAM_LIVE=1 python test_live_voice_pipeline.py
 
 ---
 
+## Current Limitations & Known Drawbacks
+
+We are transparent about what works today and where this build still has real engineering limits:
+
+1. **No Dynamic Emotion Control in TTS (`bulbul:v4-flash`):** Sarvam AI's `text_to_speech.convert` API (`sarvamai==0.1.52`) does **not** expose an `emotion` parameter or inline SSML emotion tags. Expressiveness is currently limited to static persona selection (e.g. `ritu_hi_customer_warm`, `simran_en_customer`) and acoustic knobs (`pace`, `pitch`, `loudness`, `temperature`). Warm/expressive personas are available for English and Hindi, while `kn-IN`, `te-IN`, and `ta-IN` currently only offer neutral conversation/narration personas.
+2. **Five-Language Scope (Not All 11 Indic Languages Yet):** The platform enforces a five-language evaluation gate (`en-IN`, `hi-IN`, `kn-IN`, `te-IN`, `ta-IN`). Expanding to Bengali, Marathi, Gujarati, Odia, Malayalam, or Punjabi requires dedicated slot-extraction datasets and evaluation runs before enabling them.
+3. **Cold-Start Latency on CPU-Only Hosting:** The three local PyTorch vision models (`Faster R-CNN`, `MobileNetV3-Small`, `EfficientNetV2-S`, ~155.8 MB total) run on CPU in the free/small Railway container. The first image verification after a cold restart takes ~20–40 seconds to load weights into memory; subsequent requests reuse cached models. GPU hosting or ONNX quantization is planned for lower latency.
+4. **Demo Storage Fallback (Ephemeral Disk When S3 Is Unconfigured):** Production architecture is designed for AWS S3 Object Lock (WORM) in `ap-south-1`. On the hackathon demo container without an attached AWS S3 bucket, Stage 1 falls back to local disk storage (`/app/storage/evidence`, ephemeral across redeploys) via `CLAIMSATHI_ALLOW_LOCAL_EVIDENCE_STORAGE=true`, while still computing full SHA-256 hashes.
+5. **Advisory AI Only — Human Reviewer Required:** Neither Sarvam 105B nor Document AI nor the CV models approve or reject claims or finalize payouts. Low-confidence, mismatched, or spoof-flagged evidence routes to `REVIEW` for a human adjuster.
+6. **External Registry & Legal Integrations Are Stubbed/Opt-In:** Live DigiLocker/API Setu RC & DL checks require partner credentials (`DIGILOCKER_ENABLED=false` by default). Regulatory wording in this repo indicates engineering design intent (`designed for`), not formal legal or regulatory certification.
+7. **Keyterm & Audio Constraints:** `saaras:v4` enforces a hard maximum of 50 keyterms per request; long TTS responses are split on sentence boundaries into <= 500-character chunks; browser playback uses 24 kHz WAV while telephony remains 8 kHz G.711 (mu-law / A-law).
+8. **Synthetic Demo Data:** Pre-seeded accounts and claims are synthetic test data for hackathon evaluation only. No real policyholder evidence is transmitted during demo runs.
+
+---
+
 ## Key API Endpoints
 
 | Area | Endpoints |
