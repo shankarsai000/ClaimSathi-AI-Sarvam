@@ -102,6 +102,25 @@ export default function Login() {
     }
   }
 
+  const handleDemoQuickLogin = async (acc: (typeof DEMO_ACCOUNTS)[number]) => {
+    setIdentifier(acc.id)
+    setPassword(acc.pwd)
+    setAuthMethod('password')
+    setError('')
+    setLoading(true)
+    try {
+      await api.login({
+        identifier: acc.id,
+        password: acc.pwd,
+      })
+      navigate('/dashboard', { replace: true })
+    } catch (err: any) {
+      setError(err.message || 'Demo sign-in failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -170,26 +189,27 @@ export default function Login() {
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        {/* Quick Demo Test Account Selector (Development/Demo mode only) */}
-        {mode === 'login' && import.meta.env.DEV && (
+        {/* One-Click Demo Accounts (seeded idempotently by init_db()) */}
+        {mode === 'login' && (
           <div className="mb-4 bg-white/95 backdrop-blur-md rounded-2xl border border-gray-200/90 p-3.5 shadow-sm">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-700 mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>{t('login_quick_demo_title')}</span>
+            <div className="flex items-center justify-between text-[11px] font-bold text-gray-700 mb-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>{t('login_quick_demo_title')}</span>
+              </span>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                One-Click Demo
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {DEMO_ACCOUNTS.map((acc) => (
                 <button
                   key={acc.id}
                   type="button"
-                  onClick={() => {
-                    setIdentifier(acc.id)
-                    setPassword(acc.pwd)
-                    setAuthMethod('password')
-                    setError('')
-                  }}
-                  className={`text-left p-2 rounded-xl border text-[11px] transition-all flex flex-col justify-between ${acc.color}`}
-                  title={`Click to fill: ${acc.id} (${acc.pwd})`}
+                  disabled={loading}
+                  onClick={() => handleDemoQuickLogin(acc)}
+                  className={`text-left p-2 rounded-xl border text-[11px] transition-all flex flex-col justify-between disabled:opacity-60 ${acc.color}`}
+                  title={`Click to sign in as ${acc.name} (${acc.id})`}
                 >
                   <span className="font-bold truncate">{acc.name}</span>
                   <span className="text-[10px] opacity-75 truncate">{acc.city}</span>
