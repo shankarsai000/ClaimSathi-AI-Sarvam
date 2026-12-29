@@ -263,11 +263,12 @@ class EvidenceVerificationPipeline:
         if working_copy_ref:
             stage1["working_copy_ref"] = working_copy_ref
 
-        # Stage 3A & 3B: Vehicle Category & Dual Damage Validation (on clean working copy)
-        stage3_vehicle = run_stage3a_vehicle_detection(inference_bytes)
+        # Stage 3A & 3B: Vehicle Category & Dual Damage Validation (offloaded from event loop)
+        stage3_vehicle = await asyncio.to_thread(run_stage3a_vehicle_detection, inference_bytes)
         stage3a_category = stage3_vehicle.get("detected_vehicle_category", "unknown")
 
-        stage3_damage = run_stage3b_damage_detection(
+        stage3_damage = await asyncio.to_thread(
+            run_stage3b_damage_detection,
             file_bytes=inference_bytes,
             claimed_vehicle_type=normalized_claimed,
             stage3a_category=stage3a_category,
@@ -306,8 +307,9 @@ class EvidenceVerificationPipeline:
             or stage3_damage.get("damage_detected", False)
         )
 
-        # Stage 4: EfficientNetV2-S Spoof Screening (on clean working copy)
-        stage4_spoof = run_stage4_spoof_screening(
+        # Stage 4: EfficientNetV2-S Spoof Screening (offloaded from event loop)
+        stage4_spoof = await asyncio.to_thread(
+            run_stage4_spoof_screening,
             inference_bytes,
             claimed_vehicle_type=normalized_claimed,
         )
