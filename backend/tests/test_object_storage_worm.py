@@ -181,14 +181,16 @@ async def test_worm_object_storage_security_properties():
             IfNoneMatch="*",
         )
 
-    # 3b. Attempting DeleteObject on locked original version fails with 403 AccessDenied
+    # 3b. DeleteObject on a locked original version is refused (AWS: 403, newer MinIO: 400)
     with pytest.raises(ClientError) as del_exc:
         storage._client.delete_object(
             Bucket=ref.bucket,
             Key=ref.key,
             VersionId=ref.version_id,
         )
-    assert del_exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 403
+    assert del_exc.value.response["ResponseMetadata"]["HTTPStatusCode"] in (400, 403)
+    survivor = storage._client.head_object(Bucket=ref.bucket, Key=ref.key, VersionId=ref.version_id)
+    assert survivor["VersionId"] == ref.version_id
 
     # App delete guard refuses originals bucket explicitly
     with pytest.raises(PermissionError, match="forbidden"):

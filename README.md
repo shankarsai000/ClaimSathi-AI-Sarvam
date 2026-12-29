@@ -17,6 +17,8 @@
 
 ---
 
+Scope and supported claims: [`docs/SCOPE_NOTE.md`](./docs/SCOPE_NOTE.md) · [`docs/CLAIMS_REGISTER.md`](./docs/CLAIMS_REGISTER.md)
+
 ## What Problem It Solves (and for Whom)
 
 - **For Policyholders (Two-Wheeler & Four-Wheeler owners):** Filing a motor claim after a stressful accident involves English-heavy forms and complex documentation. ClaimSathi AI lets claimants speak naturally in their own Indian language with empathetic read-back confirmation.

@@ -211,7 +211,7 @@ async def test_speak_sarvam_bulbul_tts_mocked(monkeypatch):
 
     sent_kw = mock_fn.await_args.kwargs
     assert sent_kw["model"] == "bulbul:v4-flash"
-    assert sent_kw["speaker"] == "aparna_hi_customer"
+    assert sent_kw["speaker"] == "ritu_hi_customer_warm"
     assert sent_kw["language_code"] == "hi-IN"
     assert sent_kw["output_audio_codec"] == "wav"
 
@@ -615,11 +615,11 @@ async def test_speak_bulbul_v4_strips_markup_tags_and_uses_persona(monkeypatch):
         )
 
     assert ok_resp.status_code == 200
-    assert ok_resp.headers["x-claimsathi-voice"] == "sanchita_en_insurance"
+    assert ok_resp.headers["x-claimsathi-voice"] == "simran_en_customer"
     assert ok_resp.headers["x-claimsathi-emotion-tags"] == "none"
     sent_kw = mock_fn.await_args.kwargs
     assert sent_kw["model"] == "bulbul:v4-flash"
-    assert sent_kw["speaker"] == "sanchita_en_insurance"
+    assert sent_kw["speaker"] == "simran_en_customer"
     assert "<sigh>" not in sent_kw["text"]
     assert "<pauses>" not in sent_kw["text"]
     assert "<bogus_tag>" not in sent_kw["text"]
