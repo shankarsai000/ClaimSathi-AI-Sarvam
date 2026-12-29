@@ -144,6 +144,24 @@ class ObjectStorageService:
             create_kwargs.pop("CreateBucketConfiguration", None)
             self._client.create_bucket(**create_kwargs)
 
+    def _block_public_access(self, bucket: str) -> None:
+        try:
+            self._client.put_public_access_block(
+                Bucket=bucket,
+                PublicAccessBlockConfiguration={
+                    "BlockPublicAcls": True,
+                    "IgnorePublicAcls": True,
+                    "BlockPublicPolicy": True,
+                    "RestrictPublicBuckets": True,
+                },
+            )
+        except ClientError as exc:
+            # MinIO does not implement this API (buckets are private by default).
+            # AWS S3 (no custom endpoint) must still fail loudly.
+            code = str(exc.response.get("Error", {}).get("Code", ""))
+            if not self.endpoint_url or code not in ("MalformedXML", "NotImplemented"):
+                raise
+
     def ensure_buckets_bootstrapped_sync(self) -> None:
         """Create and harden originals (WORM Object Lock) and derived buckets if missing."""
         self._create_bucket_if_missing(self.originals_bucket, object_lock=True)
@@ -151,15 +169,7 @@ class ObjectStorageService:
             Bucket=self.originals_bucket,
             VersioningConfiguration={"Status": "Enabled"},
         )
-        self._client.put_public_access_block(
-            Bucket=self.originals_bucket,
-            PublicAccessBlockConfiguration={
-                "BlockPublicAcls": True,
-                "IgnorePublicAcls": True,
-                "BlockPublicPolicy": True,
-                "RestrictPublicBuckets": True,
-            },
-        )
+        self._block_public_access(self.originals_bucket)
         sse_rule: Dict[str, Any] = {"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": self.sse_algorithm}}
         if self.sse_algorithm == "aws:kms" and self.kms_key_id:
             sse_rule["ApplyServerSideEncryptionByDefault"]["KMSMasterKeyID"] = self.kms_key_id
@@ -185,15 +195,7 @@ class ObjectStorageService:
             Bucket=self.derived_bucket,
             VersioningConfiguration={"Status": "Enabled"},
         )
-        self._client.put_public_access_block(
-            Bucket=self.derived_bucket,
-            PublicAccessBlockConfiguration={
-                "BlockPublicAcls": True,
-                "IgnorePublicAcls": True,
-                "BlockPublicPolicy": True,
-                "RestrictPublicBuckets": True,
-            },
-        )
+        self._block_public_access(self.derived_bucket)
         self._client.put_bucket_encryption(
             Bucket=self.derived_bucket,
             ServerSideEncryptionConfiguration={"Rules": [sse_rule]},

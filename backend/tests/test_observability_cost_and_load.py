@@ -438,7 +438,7 @@ async def test_claim_cost_ledger_aggregation_rbac_rls_and_prometheus_metrics():
 
         # Prometheus /metrics endpoint exposes all required metric families
         # Update provider failure label to Sarvam
-    record_provider_failure("stt", "sarvam-saaras-v4", "timeout_test")
+        record_provider_failure("stt", "sarvam-saaras-v4", "timeout_test")
         record_verdict_metric("PASS", "four_wheeler")
         prom_resp = await client.get("/metrics")
         assert prom_resp.status_code == 200

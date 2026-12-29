@@ -10,9 +10,11 @@ Complete 7-Phase API Architecture:
 
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from .config import get_settings
 from .database import close_db_pool, get_db_conn, get_report_by_id, init_db, open_db_pool
 from .observability import (
@@ -190,6 +192,22 @@ async def verify_dossier_api(
     head: Optional[str] = Query(None, description="Optional ledger head SHA-256 hash to verify"),
 ):
     return await _verify_dossier_receipt(report_id, head)
+
+
+# Serve the built PWA from the same origin (present in the Docker image; absent in local dev).
+# Registered last so every API route above takes precedence.
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if (FRONTEND_DIST / "index.html").is_file():
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_frontend(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if candidate.is_file() and candidate.is_relative_to(FRONTEND_DIST):
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST / "index.html")
 
 
 # Instrument outermost so OpenTelemetry spans wrap custom middleware & handlers
