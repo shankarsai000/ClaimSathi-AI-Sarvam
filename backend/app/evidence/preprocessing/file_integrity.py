@@ -80,24 +80,37 @@ def run_stage1_file_integrity(
         saved_path_str = str(saved_path)
         sha256_hex = hashlib.sha256(file_bytes).hexdigest()
     else:
-        from ...storage import get_storage_service
+        import os
 
-        storage = get_storage_service()
-        ref = storage.put_original_evidence_sync(
-            org_id=organisation_id,
-            claim_id=claim_id,
-            evidence_id=ev_id,
-            filename=safe_name,
-            data_bytes=file_bytes,
-            content_type=detected_mime or "application/octet-stream",
-        )
-        saved_path_str = ref.s3_uri
-        sha256_hex = ref.sha256
-        storage_bucket = ref.bucket
-        storage_key = ref.key
-        object_version_id = ref.version_id
-        object_lock_mode = ref.object_lock_mode
-        object_lock_retain_until = ref.object_lock_retain_until
+        try:
+            from ...storage import get_storage_service
+
+            storage = get_storage_service()
+            ref = storage.put_original_evidence_sync(
+                org_id=organisation_id,
+                claim_id=claim_id,
+                evidence_id=ev_id,
+                filename=safe_name,
+                data_bytes=file_bytes,
+                content_type=detected_mime or "application/octet-stream",
+            )
+            saved_path_str = ref.s3_uri
+            sha256_hex = ref.sha256
+            storage_bucket = ref.bucket
+            storage_key = ref.key
+            object_version_id = ref.version_id
+            object_lock_mode = ref.object_lock_mode
+            object_lock_retain_until = ref.object_lock_retain_until
+        except Exception:
+            if os.getenv("CLAIMSATHI_ALLOW_LOCAL_EVIDENCE_STORAGE", "").strip().lower() != "true":
+                raise
+            DEFAULT_EVIDENCE_STORAGE.mkdir(parents=True, exist_ok=True)
+            saved_path = DEFAULT_EVIDENCE_STORAGE / f"{ev_id}_{safe_name}"
+            saved_path.write_bytes(file_bytes)
+            saved_path_str = str(saved_path)
+            sha256_hex = hashlib.sha256(file_bytes).hexdigest()
+            storage_bucket = "local-demo-fallback"
+            storage_key = f"{organisation_id}/{claim_id}/{ev_id}_{safe_name}"
 
     file_size = len(file_bytes)
     storage_meta = {
